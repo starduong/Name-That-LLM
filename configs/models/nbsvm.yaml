@@ -1,0 +1,3 @@
+tier: T2c
+class: nbsvm
+params: {ngram_range: [1, 3], min_df: 2, max_features: 500000, C: 4.0, alpha: 1.0}

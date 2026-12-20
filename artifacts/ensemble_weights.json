@@ -1,0 +1,37 @@
+{
+  "members": [
+    "style_lr",
+    "embed_mpnet",
+    "style_lgbm",
+    "char_lr",
+    "embed_e5",
+    "word_svc",
+    "nbsvm",
+    "word_svc_pool",
+    "embed_qwen3",
+    "hierarchical",
+    "nbsvm_pool",
+    "deberta_base",
+    "char_lr_pool",
+    "deberta_large",
+    "lora_qwen_kaggle"
+  ],
+  "weights": {
+    "style_lr": 0.01733812000736655,
+    "embed_mpnet": 1.5220586804283272e-05,
+    "style_lgbm": 0.012370814390247361,
+    "char_lr": 0.00012615155473687077,
+    "embed_e5": 0.03173935239239777,
+    "word_svc": 8.134769787015823e-05,
+    "nbsvm": 0.00024206453880803568,
+    "word_svc_pool": 0.1799041565142422,
+    "embed_qwen3": 0.00031580185669230113,
+    "hierarchical": 0.20200784513480055,
+    "nbsvm_pool": 0.035942151680752876,
+    "deberta_base": 0.13559103321266067,
+    "char_lr_pool": 0.04162990266566384,
+    "deberta_large": 0.11935660037391756,
+    "lora_qwen_kaggle": 0.22333943739303905
+  },
+  "temperature": 0.681970917252854
+}

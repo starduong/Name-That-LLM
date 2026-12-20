@@ -1,0 +1,7 @@
+# Mô hình gốc cho E3/E4 (đường cong lượng pool tới TOÀN BỘ 440k đoạn): word TF-IDF 1–2 + log-loss tối ưu bằng SGD.
+tier: T3
+class: char_lr
+pool_n: 5000
+official_weight: 3.0
+pool_weight: 1.0
+params: {analyzer: word, ngram_range: [1, 2], lowercase: false, min_df: 2, max_features: 500000, solver: sgd, alpha: 2.0e-6, epochs: 15}

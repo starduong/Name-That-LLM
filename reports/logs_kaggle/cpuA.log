@@ -1,0 +1,57 @@
+[run_cv] random fold 0: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] random fold 1: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] random fold 2: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] random fold 3: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] random fold 4: BA=0.0556 (train 1,728, pool 0, 0s)
+2026/12/20 02:16:07 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+2026/12/20 02:16:07 INFO mlflow.store.db.utils: Updating database tables
+2026/12/20 02:16:10 INFO mlflow.tracking.fluent: Experiment with name 'name-that-llm' does not exist. Creating a new experiment.
+[run_cv] random: CV BA 0.0556 ± 0.0000 | OOF BA 0.0556 [0.056, 0.056] | OOD BA 0.0556
+[run_cv] majority fold 0: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] majority fold 1: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] majority fold 2: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] majority fold 3: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] majority fold 4: BA=0.0556 (train 1,728, pool 0, 0s)
+[run_cv] majority: CV BA 0.0556 ± 0.0000 | OOF BA 0.0556 [0.056, 0.056] | OOD BA 0.0556
+[run_cv] style_lr fold 0: BA=0.2060 (train 1,728, pool 0, 3s)
+[run_cv] style_lr fold 1: BA=0.2315 (train 1,728, pool 0, 3s)
+[run_cv] style_lr fold 2: BA=0.2407 (train 1,728, pool 0, 3s)
+[run_cv] style_lr fold 3: BA=0.2153 (train 1,728, pool 0, 3s)
+[run_cv] style_lr fold 4: BA=0.2153 (train 1,728, pool 0, 3s)
+[run_cv] style_lr: CV BA 0.2218 ± 0.0140 | OOF BA 0.2218 [0.205, 0.237] | OOD BA 0.2137
+[run_cv] style_lgbm fold 0: BA=0.2130 (train 1,728, pool 0, 124s)
+[run_cv] style_lgbm fold 1: BA=0.2106 (train 1,728, pool 0, 122s)
+[run_cv] style_lgbm fold 2: BA=0.2245 (train 1,728, pool 0, 123s)
+[run_cv] style_lgbm fold 3: BA=0.1852 (train 1,728, pool 0, 118s)
+[run_cv] style_lgbm fold 4: BA=0.1759 (train 1,728, pool 0, 120s)
+[run_cv] style_lgbm: CV BA 0.2019 ± 0.0204 | OOF BA 0.2019 [0.185, 0.220] | OOD BA 0.1948
+[run_cv] char_lr fold 0: BA=0.2431 (train 1,728, pool 0, 42s)
+[run_cv] char_lr fold 1: BA=0.2060 (train 1,728, pool 0, 35s)
+[run_cv] char_lr fold 2: BA=0.2616 (train 1,728, pool 0, 38s)
+[run_cv] char_lr fold 3: BA=0.2222 (train 1,728, pool 0, 46s)
+[run_cv] char_lr fold 4: BA=0.2338 (train 1,728, pool 0, 40s)
+[run_cv] char_lr: CV BA 0.2333 ± 0.0210 | OOF BA 0.2333 [0.218, 0.250] | OOD BA 0.2578
+[run_cv] word_svc fold 0: BA=0.2315 (train 1,728, pool 0, 6s)
+[run_cv] word_svc fold 1: BA=0.2384 (train 1,728, pool 0, 6s)
+[run_cv] word_svc fold 2: BA=0.2685 (train 1,728, pool 0, 6s)
+[run_cv] word_svc fold 3: BA=0.2685 (train 1,728, pool 0, 6s)
+[run_cv] word_svc fold 4: BA=0.2292 (train 1,728, pool 0, 6s)
+[run_cv] word_svc: CV BA 0.2472 ± 0.0197 | OOF BA 0.2472 [0.228, 0.265] | OOD BA 0.2620
+[run_cv] nbsvm fold 0: BA=0.2269 (train 1,728, pool 0, 9s)
+[run_cv] nbsvm fold 1: BA=0.2222 (train 1,728, pool 0, 8s)
+[run_cv] nbsvm fold 2: BA=0.2477 (train 1,728, pool 0, 9s)
+[run_cv] nbsvm fold 3: BA=0.2083 (train 1,728, pool 0, 10s)
+[run_cv] nbsvm fold 4: BA=0.2245 (train 1,728, pool 0, 8s)
+[run_cv] nbsvm: CV BA 0.2259 ± 0.0141 | OOF BA 0.2259 [0.209, 0.243] | OOD BA 0.2250
+[run_cv] hierarchical fold 0: BA=0.3958 (train 91,340, pool 89,612, 793s)
+[run_cv] hierarchical fold 1: BA=0.3912 (train 91,257, pool 89,529, 780s)
+[run_cv] hierarchical fold 2: BA=0.3981 (train 91,322, pool 89,594, 842s)
+[run_cv] hierarchical fold 3: BA=0.4028 (train 91,370, pool 89,642, 826s)
+[run_cv] hierarchical fold 4: BA=0.3843 (train 91,314, pool 89,586, 822s)
+[run_cv] hierarchical: CV BA 0.3944 ± 0.0071 | OOF BA 0.3944 [0.375, 0.414] | OOD BA 0.4357
+[run_cv] char_lr_pool fold 0: BA=0.4074 (train 91,340, pool 89,612, 2081s)
+[run_cv] char_lr_pool fold 1: BA=0.3935 (train 91,257, pool 89,529, 2206s)
+[run_cv] char_lr_pool fold 2: BA=0.4167 (train 91,322, pool 89,594, 2034s)
+[run_cv] char_lr_pool fold 3: BA=0.4352 (train 91,370, pool 89,642, 2091s)
+[run_cv] char_lr_pool fold 4: BA=0.3866 (train 91,314, pool 89,586, 1487s)
+[run_cv] char_lr_pool: CV BA 0.4079 ± 0.0193 | OOF BA 0.4079 [0.389, 0.428] | OOD BA 0.4448

@@ -1,0 +1,7 @@
+tier: T7
+class: hierarchical
+pool_n: 5000
+official_weight: 3.0
+pool_weight: 1.0
+# tầng 1 (hãng) tối ưu bằng SGD log-loss để chạy được trên CPU ở quy mô pool
+params: {max_features: 300000, stage1_solver: sgd, alpha1: 2.0e-6, max_features2: 150000, C2: 0.3, fw_scale: 1.0}

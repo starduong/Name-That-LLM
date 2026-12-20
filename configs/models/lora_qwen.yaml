@@ -1,0 +1,23 @@
+# T6 đúng kế hoạch: LoRA trên Qwen3-8B cắt 24 layer, 4-bit. Cần GPU mạnh (A100 40GB); trên T4 quá chậm cho 6 lần fit.
+tier: T6
+class: lora
+gpu: true
+pool_n: 5000
+official_weight: 3.0
+pool_weight: 1.0
+params:
+  model_name: Qwen/Qwen3-8B
+  keep_layers: 24
+  load_in_4bit: true
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  batch_size: 8
+  grad_accum: 2
+  eval_batch_size: 32
+  max_len: 320
+  fp16: true
+  allow_cpu: false
+  stages:                  # giai đoạn 1 train trên pool, giai đoạn 2 trên official
+    - {name: pool, sources: [open_pool, corpus, instyle], epochs: 1, lr: 1.0e-4}
+    - {name: official, sources: [official], epochs: 2, lr: 5.0e-5}

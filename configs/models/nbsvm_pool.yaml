@@ -1,0 +1,6 @@
+tier: T3
+class: nbsvm
+pool_n: 5000
+official_weight: 3.0
+pool_weight: 1.0
+params: {ngram_range: [1, 3], min_df: 2, max_features: 300000, C: 4.0, alpha: 1.0}

@@ -1,0 +1,56 @@
+# Cấu hình giai đoạn 1 — xây dựng bộ dữ liệu
+seed: 42
+
+sources:
+  official:
+    kaggle_competition: name-that-llm
+    local_dir: data/raw/official          # đặt train.csv ở đây nếu tải tay
+    # Khi không có train.csv (chưa có token Kaggle / chưa chấp nhận rules),
+    # pipeline tạo "official_proxy": 150 prompt có đủ 18 mô hình lấy từ Open Pool,
+    # đúng cấu trúc 150 prompt x 18 mô hình của dữ liệu chính thức.
+    proxy_n_prompts: 150
+  open_pool:
+    kaggle_dataset: crtproduction/name-that-llm-open-pool
+    local_dir: data/raw/open_pool
+  corpus:
+    kaggle_dataset: olegzholobov/name-that-llm-response-corpus
+    local_dir: data/raw/corpus
+  instyle:
+    kaggle_dataset: prvsiyan/ntl-public-in-style-pool-v1
+    local_dir: data/raw/instyle
+
+length:
+  min_words: 40
+  max_words: 250
+
+dedup:
+  shingle_words: 5
+  num_perm: 64
+  bands: 8            # 8 band x 8 hàng -> ngưỡng LSH ~0.77
+  jaccard: 0.8
+
+grouping:
+  # ngưỡng cosine distance cho agglomerative (average linkage) trên nguồn không có prompt
+  distance_threshold: 0.8   # chỉ dùng khi auto_tune=false
+  tune_thresholds: [0.6, 0.7, 0.75, 0.8, 0.85, 0.9]
+  max_unit_rows: 150   # nhóm gốc lớn hơn -> coi là id giữ chỗ, tách từng dòng
+  tune_sample: 4000
+  # liên kết chủ đề pool -> prompt official (dùng để loại pool khỏi fold validation tương ứng)
+  official_link_sim: 0.30
+
+quality:
+  # Open Pool đánh dấu các đoạn sinh qua "proxy" (nhãn yếu, không gọi đúng mô hình gốc)
+  drop_open_pool_kb_proxy: true
+
+leakage:
+  max_cos_official: 0.85
+  drop_open_pool_flags: [flag_near_train_prompt, flag_train_prompt_regen]
+
+balance:
+  n_max: 5000          # giới hạn mặc định mỗi mô hình (E3 thử 1k/2k/5k/10k/all)
+
+splits:
+  n_test_prompts: 30
+  n_folds: 5
+  ood_prompt_frac: 0.04
+  ood_max_per_model: 300

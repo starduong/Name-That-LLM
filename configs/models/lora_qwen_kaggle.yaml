@@ -1,0 +1,22 @@
+# T6 rút gọn cho Kaggle T4: LoRA trên Qwen3-1.7B (fp16, không lượng tử hoá), cùng công thức 2 giai đoạn.
+tier: T6
+class: lora
+gpu: true
+pool_n: 1000
+official_weight: 3.0
+pool_weight: 1.0
+params:
+  model_name: Qwen/Qwen3-1.7B
+  load_in_4bit: false
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  batch_size: 8
+  grad_accum: 2
+  eval_batch_size: 32
+  max_len: 256
+  fp16: true
+  allow_cpu: false
+  stages:
+    - {name: pool, sources: [open_pool, corpus, instyle], epochs: 1, lr: 1.0e-4}
+    - {name: official, sources: [official], epochs: 2, lr: 5.0e-5}

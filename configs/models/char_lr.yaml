@@ -1,0 +1,3 @@
+tier: T2a
+class: char_lr
+params: {analyzer: char, ngram_range: [1, 5], lowercase: false, min_df: 2, max_features: 300000, C: 10.0}

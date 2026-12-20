@@ -1,0 +1,9 @@
+
+===== gpucheck deberta_base (microsoft/deberta-v3-base)
+[gpucheck] deberta_base: OK — ước lượng 3.21 giờ, VRAM đỉnh 6.5 GB
+
+===== gpucheck deberta_large (microsoft/deberta-v3-large)
+[gpucheck] deberta_large: OK — ước lượng 4.89 giờ, VRAM đỉnh 12.7 GB
+    fit_s  sec_per_step  steps_per_fit  est_hours         model   ok   check_s  gpu_mem_gb
+30.616843      0.372673           4697   3.209147  deberta_base True 33.925971    6.462900
+15.914620      1.085002           2458   4.889380 deberta_large True 21.188165   12.665017

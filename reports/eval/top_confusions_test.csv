@@ -1,0 +1,16 @@
+thật,dự đoán,tỉ lệ,cùng hãng
+gemini-3.8-flash,gemini-3.7-flash,0.43333333333333335,True
+glm-5.3-flash,glm-5.3,0.3333333333333333,True
+gpt-5.6-sol,gpt-5.6-luna,0.26666666666666666,True
+gemini-3.6-flash,gemini-3.1-pro-preview,0.26666666666666666,True
+gpt-5.6-luna,gpt-5.6-terra,0.23333333333333334,True
+glm-5.3,glm-5.3-flash,0.23333333333333334,True
+gpt-5.6-sol,gpt-5.6-terra,0.2,True
+glm-5.3-flash,claude-fable-5,0.2,False
+claude-opus-4-6,claude-opus-4-8,0.2,True
+gemini-3.7-flash,gemini-3.8-flash,0.2,True
+claude-fable-5,claude-opus-4-8,0.16666666666666666,True
+gpt-5.6-terra,gpt-5.6-luna,0.16666666666666666,True
+gemini-3.7-flash,gemini-3.6-flash,0.16666666666666666,True
+claude-fable-5,glm-5.3-flash,0.16666666666666666,False
+glm-5.3,claude-fable-5,0.16666666666666666,False

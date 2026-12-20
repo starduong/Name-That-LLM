@@ -1,0 +1,33 @@
+# Thí nghiệm có kiểm soát (mục 5.2) — mỗi thí nghiệm chỉ đổi MỘT yếu tố so với mô hình gốc.
+# Chỉ chạy CV (không mở Test-Official). Kết quả: artifacts/ablations.csv
+base_official: char_lr        # mô hình gốc cho E1, E5, E6, E7 (chỉ dữ liệu official, nhanh)
+base_word: word_svc           # mô hình gốc cho E2
+base_pool: word_sgd_pool      # mô hình gốc cho E3, E4 (word TF-IDF + SGD log-loss: đủ nhanh để thử tới toàn bộ pool)
+
+E1:
+  question: Dấu câu và hoa thường đóng góp bao nhiêu
+  variants: {raw: null, lowercase: lowercase, nfkc_fold: nfkc_fold, nfkc_fold_lower: nfkc_lower}
+E2:
+  question: Hư từ quan trọng đến mức nào
+  variants: {keep_stopwords: null, remove_stopwords: english}
+E3:
+  question: Đường cong lợi ích dữ liệu (Q5)
+  pool_n: [0, 1000, 2000, 5000, 10000, all]
+E4:
+  question: Lọc pool có cần thiết không
+  pool_n: 5000
+E5:
+  question: Tín hiệu nằm ở từ hay ở cấu trúc (xáo trộn thứ tự từ)
+  variants: {original: null, shuffled: shuffle_words}
+E6:
+  question: Tín hiệu còn lại khi không có dấu câu
+  variants: {original: null, no_punct: strip_punct}
+E7:
+  question: Cần bao nhiêu chữ để nhận diện
+  first_n_words: [16, 32, 64, 128, null]
+E8:
+  question: Phân cấp có giúp các cụm anh em không
+  flat: char_lr_pool
+  hierarchical: hierarchical
+E9:
+  question: Thông tin cấu trúc nhóm giúp bao nhiêu (chỉ nghiên cứu)

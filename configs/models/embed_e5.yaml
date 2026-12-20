@@ -1,0 +1,7 @@
+tier: T4
+class: embed
+gpu: true
+pool_n: 5000
+official_weight: 3.0
+pool_weight: 1.0
+params: {model_name: intfloat/e5-large-v2, prefix: "query: ", C: 0.5, batch_size: 64, max_seq_length: 384}

@@ -1,0 +1,7 @@
+tier: T4
+class: embed
+gpu: true
+pool_n: 5000
+official_weight: 3.0
+pool_weight: 1.0
+params: {model_name: Qwen/Qwen3-Embedding-0.6B, C: 0.5, batch_size: 32, max_seq_length: 384}

@@ -1,0 +1,8 @@
+Phát hiện,Hệ quả
+Pool thiếu nhất ở qwen3.8-max,"Cân bằng lớp, N_MAX mỗi lớp, class_weight"
+Pool lệch so với official (AUC = 0.93),"sample_weight official=3, pool=1; so sánh pool lọc/không lọc (E4)"
+"Em-dash và nháy cong tách rõ các hãng (curly_apos_share, straight_single, has_curly)",Không chuẩn hoá Unicode; giữ dấu câu; đặc trưng đếm dấu câu
+Hư từ tách mô hình cùng hãng (split-half ρ=0.56),Giữ stop word; mô hình 2 tầng với đặc trưng hư từ (T7)
+Câu đầu/cuối riêng lẻ đạt 0.13/0.12 BA,Đặc trưng mở/kết trong T1; dùng toàn đoạn cho mô hình chính
+Cặp gần nhất: gemini-3.7-flash–gemini-3.8-flash,Mô hình 2 tầng (T7) + đặc trưng hư từ cho các cụm anh em
+Đường cong học còn dốc (+0.08 BA từ 20→100 đoạn/lớp),"Thêm pool (T3), đo đường cong E3"

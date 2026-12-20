@@ -1,0 +1,3 @@
+tier: T1
+class: style
+params: {clf: lr, C: 1.0}

@@ -1,0 +1,3 @@
+tier: T2b
+class: word_svc
+params: {ngram_range: [1, 3], min_df: 2, max_features: 500000, C: 0.5, stop_words: null}

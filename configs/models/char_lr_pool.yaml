@@ -1,0 +1,6 @@
+tier: T3
+class: char_lr
+pool_n: 5000           # số đoạn pool tối đa mỗi mô hình (N_MAX)
+official_weight: 3.0
+pool_weight: 1.0
+params: {analyzer: char, ngram_range: [1, 5], lowercase: false, min_df: 2, max_features: 300000, C: 10.0, max_iter: 100}

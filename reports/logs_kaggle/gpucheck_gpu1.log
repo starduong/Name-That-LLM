@@ -1,0 +1,41 @@
+
+===== gpucheck embed_mpnet (sentence-transformers/all-mpnet-base-v2)
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 16 đoạn mới
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  1.62it/s]
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 92 đoạn mới
+Batches:   0%|          | 0/3 [00:00<?, ?it/s]Batches: 100%|██████████| 3/3 [00:00<00:00,  9.45it/s]
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 108 đoạn mới
+Batches:   0%|          | 0/4 [00:00<?, ?it/s]Batches: 100%|██████████| 4/4 [00:00<00:00, 12.39it/s]
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 18 đoạn mới
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 14.11it/s]
+[gpucheck] embed_mpnet: OK — ước lượng 0.05 giờ, VRAM đỉnh 0.7 GB
+
+===== gpucheck embed_e5 (intfloat/e5-large-v2)
+[embed] intfloat/e5-large-v2: mã hoá 16 đoạn mới
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:01<00:00,  1.30s/it]
+[embed] intfloat/e5-large-v2: mã hoá 92 đoạn mới
+Batches:   0%|          | 0/2 [00:00<?, ?it/s]Batches: 100%|██████████| 2/2 [00:00<00:00,  2.44it/s]
+[embed] intfloat/e5-large-v2: mã hoá 108 đoạn mới
+Batches:   0%|          | 0/2 [00:00<?, ?it/s]Batches: 100%|██████████| 2/2 [00:00<00:00,  2.23it/s]
+[embed] intfloat/e5-large-v2: mã hoá 18 đoạn mới
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  5.80it/s]
+[gpucheck] embed_e5: OK — ước lượng 0.29 giờ, VRAM đỉnh 2.4 GB
+
+===== gpucheck embed_qwen3 (Qwen/Qwen3-Embedding-0.6B)
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 16 đoạn mới
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  2.13it/s]
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 92 đoạn mới
+Batches:   0%|          | 0/3 [00:00<?, ?it/s]Batches: 100%|██████████| 3/3 [00:01<00:00,  1.96it/s]
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 108 đoạn mới
+Batches:   0%|          | 0/4 [00:00<?, ?it/s]Batches: 100%|██████████| 4/4 [00:01<00:00,  2.26it/s]
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 18 đoạn mới
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00,  2.05it/s]
+[gpucheck] embed_qwen3: OK — ước lượng 0.55 giờ, VRAM đỉnh 3.6 GB
+
+===== gpucheck lora_qwen_kaggle (Qwen/Qwen3-1.7B)
+[gpucheck] lora_qwen_kaggle: OK — ước lượng 8.36 giờ, VRAM đỉnh 7.4 GB
+    fit_s  sec_per_step  steps_per_fit  est_hours            model   ok   check_s  gpu_mem_gb
+      NaN      0.003528          44100   0.051868      embed_mpnet True 35.574735    0.654736
+      NaN      0.009007          98100   0.294514         embed_e5 True 12.873274    2.421436
+      NaN      0.016718          98100   0.546671      embed_qwen3 True 15.350016    3.561943
+52.627632      3.409639           1337   8.357593 lora_qwen_kaggle True 59.277659    7.368458

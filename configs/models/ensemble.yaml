@@ -1,0 +1,5 @@
+tier: T8
+# thành phần: mọi mô hình có OOF (trừ T0); trọng số chọn trên OOF (nested theo fold)
+exclude: [random, majority]
+min_members: 2
+temperature_scaling: true

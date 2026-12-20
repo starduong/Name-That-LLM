@@ -1,0 +1,6 @@
+tier: T4
+class: embed
+pool_n: 2000           # GPU (Kaggle): mã hoá ~38k đoạn trong vài phút; embedding được cache
+official_weight: 3.0
+pool_weight: 1.0
+params: {model_name: sentence-transformers/all-mpnet-base-v2, C: 0.5, batch_size: 32, max_seq_length: 256}

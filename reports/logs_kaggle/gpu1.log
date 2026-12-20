@@ -1,0 +1,211 @@
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 37,516 đoạn mới
+Batches:   0%|          | 0/1173 [00:00<?, ?it/s]Batches:  31%|███       | 359/1173 [01:00<02:16,  5.98it/s]Batches:  31%|███       | 359/1173 [01:20<02:16,  5.98it/s]Batches:  84%|████████▍ | 985/1173 [02:00<00:21,  8.59it/s]Batches: 100%|██████████| 1173/1173 [02:08<00:00,  9.09it/s]
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 415 đoạn mới
+Batches:   0%|          | 0/13 [00:00<?, ?it/s]Batches: 100%|██████████| 13/13 [00:01<00:00,  9.09it/s]
+[run_cv] embed_mpnet fold 0: BA=0.1782 (train 37,574, pool 35,846, 152s)
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 154 đoạn mới
+Batches:   0%|          | 0/5 [00:00<?, ?it/s]Batches: 100%|██████████| 5/5 [00:00<00:00,  7.80it/s]
+[run_cv] embed_mpnet fold 1: BA=0.1412 (train 37,554, pool 35,826, 6s)
+[run_cv] embed_mpnet fold 2: BA=0.1620 (train 37,567, pool 35,839, 4s)
+[run_cv] embed_mpnet fold 3: BA=0.1505 (train 37,568, pool 35,840, 4s)
+[run_cv] embed_mpnet fold 4: BA=0.1574 (train 37,560, pool 35,832, 5s)
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 540 đoạn mới
+Batches:   0%|          | 0/17 [00:00<?, ?it/s]Batches: 100%|██████████| 17/17 [00:01<00:00,  9.02it/s]
+[embed] sentence-transformers/all-mpnet-base-v2: mã hoá 5,400 đoạn mới
+Batches:   0%|          | 0/169 [00:00<?, ?it/s]Batches: 100%|██████████| 169/169 [00:18<00:00,  8.91it/s]
+[run_cv] embed_mpnet: CV BA 0.1579 ± 0.0138 | OOF BA 0.1579 [0.144, 0.172] | OOD BA 0.1789
+[embed] intfloat/e5-large-v2: mã hoá 91,272 đoạn mới
+Batches:   0%|          | 0/1427 [00:00<?, ?it/s]Batches:   4%|▎         | 53/1427 [01:00<25:58,  1.13s/it]Batches:   4%|▎         | 53/1427 [01:14<25:58,  1.13s/it]Batches:   8%|▊         | 110/1427 [02:01<24:03,  1.10s/it]Batches:   8%|▊         | 110/1427 [02:14<24:03,  1.10s/it]Batches:  12%|█▏        | 168/1427 [03:01<22:25,  1.07s/it]Batches:  12%|█▏        | 168/1427 [03:14<22:25,  1.07s/it]Batches:  16%|█▌        | 230/1427 [04:02<20:35,  1.03s/it]Batches:  16%|█▌        | 230/1427 [04:14<20:35,  1.03s/it]Batches:  21%|██        | 297/1427 [05:02<18:30,  1.02it/s]Batches:  21%|██        | 297/1427 [05:14<18:30,  1.02it/s]Batches:  26%|██▌       | 369/1427 [06:03<16:23,  1.08it/s]Batches:  26%|██▌       | 369/1427 [06:14<16:23,  1.08it/s]Batches:  32%|███▏      | 455/1427 [07:03<13:36,  1.19it/s]Batches:  32%|███▏      | 455/1427 [07:14<13:36,  1.19it/s]Batches:  39%|███▊      | 550/1427 [08:03<11:07,  1.31it/s]Batches:  39%|███▊      | 550/1427 [08:14<11:07,  1.31it/s]Batches:  46%|████▌     | 656/1427 [09:04<08:50,  1.45it/s]Batches:  46%|████▌     | 656/1427 [09:14<08:50,  1.45it/s]Batches:  54%|█████▍    | 774/1427 [10:04<06:45,  1.61it/s]Batches:  54%|█████▍    | 774/1427 [10:14<06:45,  1.61it/s]Batches:  64%|██████▎   | 907/1427 [11:04<04:50,  1.79it/s]Batches:  64%|██████▎   | 907/1427 [11:24<04:50,  1.79it/s]Batches:  75%|███████▌  | 1071/1427 [12:04<02:51,  2.08it/s]Batches:  75%|███████▌  | 1071/1427 [12:24<02:51,  2.08it/s]Batches:  89%|████████▉ | 1273/1427 [13:04<01:02,  2.47it/s]Batches:  89%|████████▉ | 1273/1427 [13:24<01:02,  2.47it/s]Batches: 100%|██████████| 1427/1427 [13:41<00:00,  1.74it/s]
+[embed] intfloat/e5-large-v2: mã hoá 415 đoạn mới
+Batches:   0%|          | 0/7 [00:00<?, ?it/s]Batches: 100%|██████████| 7/7 [00:03<00:00,  2.03it/s]
+[run_cv] embed_e5 fold 0: BA=0.2731 (train 91,340, pool 89,612, 841s)
+[embed] intfloat/e5-large-v2: mã hoá 388 đoạn mới
+Batches:   0%|          | 0/7 [00:00<?, ?it/s]Batches: 100%|██████████| 7/7 [00:03<00:00,  2.13it/s]
+[run_cv] embed_e5 fold 1: BA=0.2593 (train 91,257, pool 89,529, 15s)
+[run_cv] embed_e5 fold 2: BA=0.2546 (train 91,322, pool 89,594, 9s)
+[run_cv] embed_e5 fold 3: BA=0.2870 (train 91,370, pool 89,642, 9s)
+[run_cv] embed_e5 fold 4: BA=0.2801 (train 91,314, pool 89,586, 8s)
+[embed] intfloat/e5-large-v2: mã hoá 540 đoạn mới
+Batches:   0%|          | 0/9 [00:00<?, ?it/s]Batches: 100%|██████████| 9/9 [00:04<00:00,  1.90it/s]
+[embed] intfloat/e5-large-v2: mã hoá 5,400 đoạn mới
+Batches:   0%|          | 0/85 [00:00<?, ?it/s]Batches: 100%|██████████| 85/85 [00:47<00:00,  1.80it/s]
+[run_cv] embed_e5: CV BA 0.2708 ± 0.0137 | OOF BA 0.2708 [0.255, 0.287] | OOD BA 0.3080
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 91,272 đoạn mới
+Batches:   0%|          | 0/2853 [00:00<?, ?it/s]Batches:   2%|▏         | 51/2853 [01:00<55:14,  1.18s/it]Batches:   2%|▏         | 51/2853 [01:19<55:14,  1.18s/it]Batches:   4%|▎         | 106/2853 [02:01<51:57,  1.13s/it]Batches:   4%|▎         | 106/2853 [02:19<51:57,  1.13s/it]Batches:   6%|▌         | 163/2853 [03:01<49:24,  1.10s/it]Batches:   6%|▌         | 163/2853 [03:19<49:24,  1.10s/it]Batches:   8%|▊         | 222/2853 [04:01<46:51,  1.07s/it]Batches:   8%|▊         | 222/2853 [04:19<46:51,  1.07s/it]Batches:  10%|▉         | 282/2853 [05:02<44:51,  1.05s/it]Batches:  10%|▉         | 282/2853 [05:19<44:51,  1.05s/it]Batches:  12%|█▏        | 345/2853 [06:03<42:30,  1.02s/it]Batches:  12%|█▏        | 345/2853 [06:19<42:30,  1.02s/it]Batches:  14%|█▍        | 406/2853 [07:04<41:15,  1.01s/it]Batches:  14%|█▍        | 406/2853 [07:19<41:15,  1.01s/it]Batches:  17%|█▋        | 475/2853 [08:05<38:19,  1.03it/s]Batches:  17%|█▋        | 475/2853 [08:19<38:19,  1.03it/s]Batches:  19%|█▉        | 547/2853 [09:05<35:24,  1.09it/s]Batches:  19%|█▉        | 547/2853 [09:19<35:24,  1.09it/s]Batches:  22%|██▏       | 622/2853 [10:05<32:44,  1.14it/s]Batches:  22%|██▏       | 622/2853 [10:19<32:44,  1.14it/s]Batches:  25%|██▍       | 702/2853 [11:06<30:04,  1.19it/s]Batches:  25%|██▍       | 702/2853 [11:19<30:04,  1.19it/s]Batches:  28%|██▊       | 786/2853 [12:06<27:29,  1.25it/s]Batches:  28%|██▊       | 786/2853 [12:19<27:29,  1.25it/s]Batches:  31%|███       | 878/2853 [13:06<24:37,  1.34it/s]Batches:  31%|███       | 878/2853 [13:19<24:37,  1.34it/s]Batches:  34%|███▍      | 974/2853 [14:06<22:10,  1.41it/s]Batches:  34%|███▍      | 974/2853 [14:19<22:10,  1.41it/s]Batches:  38%|███▊      | 1076/2853 [15:07<19:46,  1.50it/s]Batches:  38%|███▊      | 1076/2853 [15:19<19:46,  1.50it/s]Batches:  41%|████▏     | 1182/2853 [16:07<17:39,  1.58it/s]Batches:  41%|████▏     | 1182/2853 [16:19<17:39,  1.58it/s]Batches:  45%|████▌     | 1292/2853 [17:07<15:46,  1.65it/s]Batches:  45%|████▌     | 1292/2853 [17:19<15:46,  1.65it/s]Batches:  49%|████▉     | 1406/2853 [18:07<13:59,  1.72it/s]Batches:  49%|████▉     | 1406/2853 [18:19<13:59,  1.72it/s]Batches:  54%|█████▎    | 1529/2853 [19:07<12:06,  1.82it/s]Batches:  54%|█████▎    | 1529/2853 [19:19<12:06,  1.82it/s]Batches:  58%|█████▊    | 1643/2853 [20:08<10:56,  1.84it/s]Batches:  58%|█████▊    | 1643/2853 [20:19<10:56,  1.84it/s]Batches:  62%|██████▏   | 1782/2853 [21:08<09:00,  1.98it/s]Batches:  62%|██████▏   | 1782/2853 [21:19<09:00,  1.98it/s]Batches:  68%|██████▊   | 1932/2853 [22:08<07:11,  2.14it/s]Batches:  68%|██████▊   | 1932/2853 [22:19<07:11,  2.14it/s]Batches:  74%|███████▍  | 2106/2853 [23:08<05:15,  2.36it/s]Batches:  74%|███████▍  | 2106/2853 [23:19<05:15,  2.36it/s]Batches:  80%|████████  | 2293/2853 [24:08<03:36,  2.59it/s]Batches:  80%|████████  | 2293/2853 [24:19<03:36,  2.59it/s]Batches:  88%|████████▊ | 2499/2853 [25:08<02:04,  2.84it/s]Batches:  88%|████████▊ | 2499/2853 [25:19<02:04,  2.84it/s]Batches:  96%|█████████▌| 2733/2853 [26:09<00:38,  3.15it/s]Batches:  96%|█████████▌| 2733/2853 [26:19<00:38,  3.15it/s]Batches: 100%|██████████| 2853/2853 [26:37<00:00,  1.79it/s]
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 415 đoạn mới
+Batches:   0%|          | 0/13 [00:00<?, ?it/s]Batches: 100%|██████████| 13/13 [00:06<00:00,  1.88it/s]
+[run_cv] embed_qwen3 fold 0: BA=0.2176 (train 91,340, pool 89,612, 1625s)
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 388 đoạn mới
+Batches:   0%|          | 0/13 [00:00<?, ?it/s]Batches: 100%|██████████| 13/13 [00:06<00:00,  2.02it/s]
+[run_cv] embed_qwen3 fold 1: BA=0.2199 (train 91,257, pool 89,529, 18s)
+[run_cv] embed_qwen3 fold 2: BA=0.2176 (train 91,322, pool 89,594, 8s)
+[run_cv] embed_qwen3 fold 3: BA=0.2130 (train 91,370, pool 89,642, 8s)
+[run_cv] embed_qwen3 fold 4: BA=0.1806 (train 91,314, pool 89,586, 8s)
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 540 đoạn mới
+Batches:   0%|          | 0/17 [00:00<?, ?it/s]Batches: 100%|██████████| 17/17 [00:09<00:00,  1.81it/s]
+[embed] Qwen/Qwen3-Embedding-0.6B: mã hoá 5,400 đoạn mới
+Batches:   0%|          | 0/169 [00:00<?, ?it/s]Batches:  47%|████▋     | 80/169 [01:00<01:06,  1.33it/s]Batches:  47%|████▋     | 80/169 [01:11<01:06,  1.33it/s]Batches: 100%|██████████| 169/169 [01:32<00:00,  1.83it/s]
+[run_cv] embed_qwen3: CV BA 0.2097 ± 0.0165 | OOF BA 0.2097 [0.194, 0.226] | OOD BA 0.2507
+[lora:pool] step 50/1121 loss 3.8094 (161s)
+[lora:pool] step 100/1121 loss 2.8570 (329s)
+[lora:pool] step 150/1121 loss 3.0003 (489s)
+[lora:pool] step 200/1121 loss 2.4483 (651s)
+[lora:pool] step 250/1121 loss 1.6511 (813s)
+[lora:pool] step 300/1121 loss 1.9178 (978s)
+[lora:pool] step 350/1121 loss 1.9701 (1147s)
+[lora:pool] step 400/1121 loss 1.8990 (1309s)
+[lora:pool] step 450/1121 loss 1.9739 (1471s)
+[lora:pool] step 500/1121 loss 1.9247 (1633s)
+[lora:pool] step 550/1121 loss 1.5706 (1797s)
+[lora:pool] step 600/1121 loss 1.8683 (1962s)
+[lora:pool] step 650/1121 loss 1.7181 (2124s)
+[lora:pool] step 700/1121 loss 2.2140 (2286s)
+[lora:pool] step 750/1121 loss 1.6338 (2446s)
+[lora:pool] step 800/1121 loss 1.4872 (2608s)
+[lora:pool] step 850/1121 loss 1.4382 (2776s)
+[lora:pool] step 900/1121 loss 2.3868 (2938s)
+[lora:pool] step 950/1121 loss 1.3432 (3099s)
+[lora:pool] step 1000/1121 loss 1.9565 (3260s)
+[lora:pool] step 1050/1121 loss 1.6545 (3420s)
+[lora:pool] step 1100/1121 loss 1.4034 (3579s)
+[lora:official] step 50/216 loss 1.5259 (160s)
+[lora:official] step 100/216 loss 2.0432 (314s)
+[lora:official] step 150/216 loss 1.6129 (472s)
+[lora:official] step 200/216 loss 1.6122 (628s)
+[run_cv] lora_qwen_kaggle fold 0: BA=0.3912 (train 19,658, pool 17,930, 4376s)
+[lora:pool] step 50/1120 loss 2.6559 (161s)
+[lora:pool] step 100/1120 loss 3.0227 (323s)
+[lora:pool] step 150/1120 loss 2.5716 (485s)
+[lora:pool] step 200/1120 loss 2.5024 (645s)
+[lora:pool] step 250/1120 loss 2.4840 (804s)
+[lora:pool] step 300/1120 loss 2.3713 (967s)
+[lora:pool] step 350/1120 loss 1.6246 (1128s)
+[lora:pool] step 400/1120 loss 2.5516 (1289s)
+[lora:pool] step 450/1120 loss 1.8057 (1453s)
+[lora:pool] step 500/1120 loss 1.6810 (1614s)
+[lora:pool] step 550/1120 loss 1.7171 (1778s)
+[lora:pool] step 600/1120 loss 1.9287 (1938s)
+[lora:pool] step 650/1120 loss 1.4350 (2099s)
+[lora:pool] step 700/1120 loss 1.7090 (2261s)
+[lora:pool] step 750/1120 loss 1.2066 (2426s)
+[lora:pool] step 800/1120 loss 2.1737 (2584s)
+[lora:pool] step 850/1120 loss 1.3296 (2745s)
+[lora:pool] step 900/1120 loss 1.1220 (2907s)
+[lora:pool] step 950/1120 loss 1.5756 (3077s)
+[lora:pool] step 1000/1120 loss 1.7994 (3245s)
+[lora:pool] step 1050/1120 loss 1.5479 (3414s)
+[lora:pool] step 1100/1120 loss 1.4053 (3583s)
+[lora:official] step 50/216 loss 1.6782 (169s)
+[lora:official] step 100/216 loss 1.1295 (338s)
+[lora:official] step 150/216 loss 1.3767 (506s)
+[lora:official] step 200/216 loss 1.0776 (673s)
+[run_cv] lora_qwen_kaggle fold 1: BA=0.4236 (train 19,637, pool 17,909, 4443s)
+[lora:pool] step 50/1120 loss 3.1600 (159s)
+[lora:pool] step 100/1120 loss 2.5207 (337s)
+[lora:pool] step 150/1120 loss 3.1454 (498s)
+[lora:pool] step 200/1120 loss 2.0703 (673s)
+[lora:pool] step 250/1120 loss 1.7241 (837s)
+[lora:pool] step 300/1120 loss 2.0279 (1009s)
+[lora:pool] step 350/1120 loss 2.2566 (1176s)
+[lora:pool] step 400/1120 loss 2.1615 (1341s)
+[lora:pool] step 450/1120 loss 1.9813 (1519s)
+[lora:pool] step 500/1120 loss 1.8402 (1678s)
+[lora:pool] step 550/1120 loss 2.1884 (1858s)
+[lora:pool] step 600/1120 loss 1.7779 (2020s)
+[lora:pool] step 650/1120 loss 1.7111 (2186s)
+[lora:pool] step 700/1120 loss 1.9224 (2352s)
+[lora:pool] step 750/1120 loss 2.1381 (2519s)
+[lora:pool] step 800/1120 loss 1.5358 (2686s)
+[lora:pool] step 850/1120 loss 1.6945 (2848s)
+[lora:pool] step 900/1120 loss 1.4108 (3009s)
+[lora:pool] step 950/1120 loss 1.6097 (3169s)
+[lora:pool] step 1000/1120 loss 2.0395 (3328s)
+[lora:pool] step 1050/1120 loss 1.5752 (3486s)
+[lora:pool] step 1100/1120 loss 1.4920 (3645s)
+[lora:official] step 50/216 loss 1.5261 (157s)
+[lora:official] step 100/216 loss 2.0644 (318s)
+[lora:official] step 150/216 loss 0.9633 (477s)
+[lora:official] step 200/216 loss 0.9617 (638s)
+[run_cv] lora_qwen_kaggle fold 2: BA=0.3750 (train 19,642, pool 17,914, 4452s)
+[lora:pool] step 50/1120 loss 3.2256 (158s)
+[lora:pool] step 100/1120 loss 2.7879 (320s)
+[lora:pool] step 150/1120 loss 2.4825 (482s)
+[lora:pool] step 200/1120 loss 2.0230 (641s)
+[lora:pool] step 250/1120 loss 2.5172 (801s)
+[lora:pool] step 300/1120 loss 2.4955 (964s)
+[lora:pool] step 350/1120 loss 1.7866 (1123s)
+[lora:pool] step 400/1120 loss 1.4556 (1281s)
+[lora:pool] step 450/1120 loss 2.0641 (1445s)
+[lora:pool] step 500/1120 loss 1.5262 (1602s)
+[lora:pool] step 550/1120 loss 1.8354 (1763s)
+[lora:pool] step 600/1120 loss 1.9603 (1923s)
+[lora:pool] step 650/1120 loss 1.5769 (2084s)
+[lora:pool] step 700/1120 loss 1.8920 (2244s)
+[lora:pool] step 750/1120 loss 2.0641 (2405s)
+[lora:pool] step 800/1120 loss 1.3114 (2563s)
+[lora:pool] step 850/1120 loss 1.6430 (2722s)
+[lora:pool] step 900/1120 loss 2.0725 (2882s)
+[lora:pool] step 950/1120 loss 2.0276 (3046s)
+[lora:pool] step 1000/1120 loss 2.2325 (3206s)
+[lora:pool] step 1050/1120 loss 1.3161 (3367s)
+[lora:pool] step 1100/1120 loss 1.6264 (3524s)
+[lora:official] step 50/216 loss 1.6616 (160s)
+[lora:official] step 100/216 loss 1.7034 (320s)
+[lora:official] step 150/216 loss 1.8370 (479s)
+[lora:official] step 200/216 loss 1.3409 (639s)
+[run_cv] lora_qwen_kaggle fold 3: BA=0.3866 (train 19,643, pool 17,915, 4330s)
+[lora:pool] step 50/1120 loss 2.8571 (160s)
+[lora:pool] step 100/1120 loss 3.0180 (318s)
+[lora:pool] step 150/1120 loss 2.5664 (480s)
+[lora:pool] step 200/1120 loss 2.5006 (640s)
+[lora:pool] step 250/1120 loss 2.9696 (802s)
+[lora:pool] step 300/1120 loss 2.0536 (963s)
+[lora:pool] step 350/1120 loss 1.6011 (1122s)
+[lora:pool] step 400/1120 loss 1.9081 (1282s)
+[lora:pool] step 450/1120 loss 1.8492 (1440s)
+[lora:pool] step 500/1120 loss 1.3099 (1604s)
+[lora:pool] step 550/1120 loss 2.2337 (1763s)
+[lora:pool] step 600/1120 loss 1.8296 (1921s)
+[lora:pool] step 650/1120 loss 1.9444 (2081s)
+[lora:pool] step 700/1120 loss 2.6828 (2242s)
+[lora:pool] step 750/1120 loss 1.3175 (2400s)
+[lora:pool] step 800/1120 loss 1.4589 (2561s)
+[lora:pool] step 850/1120 loss 1.9513 (2722s)
+[lora:pool] step 900/1120 loss 1.2130 (2883s)
+[lora:pool] step 950/1120 loss 1.4827 (3041s)
+[lora:pool] step 1000/1120 loss 1.9796 (3199s)
+[lora:pool] step 1050/1120 loss 2.0520 (3359s)
+[lora:pool] step 1100/1120 loss 1.3662 (3524s)
+[lora:official] step 50/216 loss 1.7726 (158s)
+[lora:official] step 100/216 loss 1.7478 (315s)
+[lora:official] step 150/216 loss 1.5307 (474s)
+[lora:official] step 200/216 loss 1.5091 (630s)
+[run_cv] lora_qwen_kaggle fold 4: BA=0.4097 (train 19,636, pool 17,908, 4312s)
+[lora:pool] step 50/1125 loss 3.3462 (157s)
+[lora:pool] step 100/1125 loss 2.8724 (315s)
+[lora:pool] step 150/1125 loss 2.4535 (474s)
+[lora:pool] step 200/1125 loss 2.3351 (630s)
+[lora:pool] step 250/1125 loss 2.2090 (791s)
+[lora:pool] step 300/1125 loss 1.8046 (952s)
+[lora:pool] step 350/1125 loss 3.0172 (1112s)
+[lora:pool] step 400/1125 loss 2.0474 (1274s)
+[lora:pool] step 450/1125 loss 1.8682 (1433s)
+[lora:pool] step 500/1125 loss 1.8651 (1593s)
+[lora:pool] step 550/1125 loss 1.7246 (1755s)
+[lora:pool] step 600/1125 loss 2.9059 (1914s)
+[lora:pool] step 650/1125 loss 1.5023 (2075s)
+[lora:pool] step 700/1125 loss 1.5026 (2236s)
+[lora:pool] step 750/1125 loss 1.8223 (2397s)
+[lora:pool] step 800/1125 loss 1.8784 (2556s)
+[lora:pool] step 850/1125 loss 1.6863 (2713s)
+[lora:pool] step 900/1125 loss 1.7012 (2872s)
+[lora:pool] step 950/1125 loss 1.8067 (3033s)
+[lora:pool] step 1000/1125 loss 1.3696 (3190s)
+[lora:pool] step 1050/1125 loss 1.6035 (3351s)
+[lora:pool] step 1100/1125 loss 2.3391 (3509s)
+[lora:official] step 50/270 loss 1.9985 (160s)
+[lora:official] step 100/270 loss 1.3819 (317s)
+[lora:official] step 150/270 loss 1.6297 (472s)
+[lora:official] step 200/270 loss 0.8231 (633s)
+[lora:official] step 250/270 loss 1.0518 (789s)
+[run_cv] lora_qwen_kaggle: CV BA 0.3972 ± 0.0193 | OOF BA 0.3972 [0.381, 0.416] | OOD BA 0.3863

@@ -1,0 +1,17 @@
+tier: T5
+class: deberta
+gpu: true
+pool_n: 1000             # Kaggle T4: ~3x chậm hơn base; bật bằng RUN_DEBERTA_LARGE trong notebook
+official_weight: 3.0
+pool_weight: 1.0
+params:
+  model_name: microsoft/deberta-v3-large
+  lr: 1.0e-5
+  epochs: 2
+  batch_size: 8
+  grad_accum: 2
+  eval_batch_size: 32
+  max_len: 256
+  warmup: 0.1
+  fp16: true
+  allow_cpu: false

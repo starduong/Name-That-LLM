@@ -1,0 +1,39 @@
+[PASS] schema: all.parquet có đủ cột theo kế hoạch — thiếu set()
+[PASS] uid duy nhất toàn cục — 547,960 dòng
+[PASS] official.parquet + pool.parquet = all.parquet[keep] — 2,700 + 473,048 vs 475,748
+[PASS] dòng bị loại luôn có drop_reason, dòng giữ không có
+[PASS] mọi dòng keep có nhãn thuộc 18 lớp
+[PASS] family khớp map nhãn -> hãng
+[PASS] đủ 18 lớp trong official và pool
+[PASS] văn bản chỉ strip(): không có khoảng trắng thừa hai đầu
+[SKIP] không có dữ liệu Open Pool gốc -> bỏ qua so khớp văn bản với bản gốc
+[PASS] dấu câu kiểu chữ được giữ (em-dash, nháy cong còn trong dữ liệu) — em-dash 44.4%, nháy cong 28.9%
+[PASS] mọi dòng keep có 40–250 từ — min 40, max 250
+[PASS] n_words khớp với văn bản
+[PASS] không còn trùng chính xác trong dữ liệu giữ lại — 100.0000% duy nhất
+[PASS] không còn trùng sau chuẩn hoá — 0 cặp trùng
+[PASS] không đoạn pool nào trùng chính xác một đoạn official
+[PASS] max_cos_official < 0.85 với mọi đoạn ngoài — max = 0.827
+[PASS] prompt_id của pool không trùng prompt_id official
+[PASS] official_proxy: không đoạn open_pool nào thuộc nhóm prompt đã dùng làm proxy
+[PASS] official: mỗi prompt có các câu trả lời từ các mô hình khác nhau (≤ 18, không lặp) — 150 prompt, 2,700 đoạn
+[PASS] Test-Official = 30 prompt — 30
+[PASS] folds.csv phủ đúng toàn bộ official
+[PASS] không prompt nào vừa ở test vừa ở dev
+[PASS] test (fold = -1) đúng là các prompt khoá kín
+[PASS] mỗi prompt dev chỉ thuộc một fold
+[PASS] fold phân tầng: mỗi (mô hình, fold) có số đoạn gần bằng nhau — min 24, max 24 đoạn/(mô hình, fold)
+[PASS] Test-OOD: cụm chủ đề OOD không xuất hiện trong pool train
+[PASS] Test-OOD: ≤ 300 đoạn/mô hình, đủ 18 lớp — 5,400 đoạn
+[PASS] pool train không gần chủ đề prompt Test-Official
+[PASS] OOD không gần chủ đề official — max off_sim 0.299
+[PASS] pool_rank liên tiếp 0..n-1 trong mỗi mô hình
+[PASS] chỉ pool train có pool_rank >= 0
+[PASS] cân bằng theo prompt: N đầu tiên đa dạng prompt hơn lấy ngẫu nhiên — tỉ lệ prompt khác nhau TB 0.997 vs ngẫu nhiên 0.831
+[PASS] fold 0: pool train không chứa chủ đề validation — loại 388/90,000 đoạn pool
+[PASS] fold 1: pool train không chứa chủ đề validation — loại 471/90,000 đoạn pool
+[PASS] fold 2: pool train không chứa chủ đề validation — loại 406/90,000 đoạn pool
+[PASS] fold 3: pool train không chứa chủ đề validation — loại 358/90,000 đoạn pool
+[PASS] fold 4: pool train không chứa chủ đề validation — loại 414/90,000 đoạn pool
+
+36/36 kiểm tra PASS

@@ -27,7 +27,7 @@ number below comes from one end-to-end run on Kaggle (2× Tesla T4, ~8.3 h of tr
 **Links**
 
 - 🤗 Cleaned dataset: [`star092304/name-that-llm-pool`](https://huggingface.co/datasets/star092304/name-that-llm-pool)
-- 📓 Full Kaggle run with all outputs: [kaggle.com/code/stardng/name-that-llm-code](https://www.kaggle.com/code/stardng/name-that-llm-code)
+- 📓 Full Kaggle run with all outputs: [kaggle.com/code/stardng/name-that-llm-code](https://www.kaggle.com/code/stardng/name-that-llm-code)<br>
   (local copy: [`notebooks/kaggle_run_executed.ipynb`](notebooks/kaggle_run_executed.ipynb))
 - 📄 Full report: [`reports/final_report.md`](reports/final_report.md) ·
   data card: [`reports/data_card.md`](reports/data_card.md)

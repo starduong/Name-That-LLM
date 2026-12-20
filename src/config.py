@@ -1,4 +1,5 @@
 """Đường dẫn dự án và nạp cấu hình yaml."""
+
 from __future__ import annotations
 
 import hashlib
@@ -38,14 +39,9 @@ def model_config(name: str) -> dict:
     return cfg
 
 
-def list_model_configs() -> list[str]:
-    return sorted(p.stem for p in (CONFIGS / "models").glob("*.yaml"))
-
-
 def config_hash(cfg: dict) -> str:
     return hashlib.md5(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest()[:10]
 
 
-for _d in (PROCESSED, SPLITS, ARTIFACTS / "oof", ARTIFACTS / "test", ARTIFACTS / "ood",
-           ARTIFACTS / "models", ARTIFACTS / "cache", FIGURES):
+for _d in (PROCESSED, SPLITS, ARTIFACTS / "oof", ARTIFACTS / "test", ARTIFACTS / "ood", ARTIFACTS / "cache", FIGURES):
     _d.mkdir(parents=True, exist_ok=True)

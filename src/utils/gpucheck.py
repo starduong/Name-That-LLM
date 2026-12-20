@@ -4,6 +4,7 @@ Với mỗi mô hình: dựng đúng cấu hình thật (fp16, LoRA, gradient ch
 rất nhỏ, dự đoán, lưu -> nạp lại -> dự đoán lại, đo thời gian mỗi bước và ước lượng thời gian train đầy đủ
 (5 fold + 1 lần fit toàn phần). Mô hình nào lỗi sẽ được báo ngay (thoát mã 1), thay vì sau nhiều giờ.
 """
+
 from __future__ import annotations
 
 import copy
@@ -43,7 +44,7 @@ def check_hf(name, cfg, tiny, va, full_tr, steps=8):
     t0 = time.time()
     m.fit(tiny)
     fit_s = time.time() - t0
-    st = np.diff(m.step_times[-(steps // 2 + 1):]) if len(m.step_times) > 2 else np.array([np.nan])
+    st = np.diff(m.step_times[-(steps // 2 + 1) :]) if len(m.step_times) > 2 else np.array([np.nan])
     sec_step = float(np.median(st))
     p = m.predict_proba(va)
     assert p.shape == (len(va), 18) and np.isfinite(p).all() and np.allclose(p.sum(1), 1, atol=1e-3), "proba lỗi"
@@ -60,13 +61,19 @@ def check_hf(name, cfg, tiny, va, full_tr, steps=8):
     pr = cfg["params"]
     bs, acc = pr.get("batch_size", 8), pr.get("grad_accum", 1)
     if pr.get("stages"):
-        n_steps = sum(math.ceil(len(full_tr[full_tr.source.isin(s["sources"])]) * s.get("epochs", 1) / (bs * acc))
-                      for s in pr["stages"])
+        n_steps = sum(
+            math.ceil(len(full_tr[full_tr.source.isin(s["sources"])]) * s.get("epochs", 1) / (bs * acc))
+            for s in pr["stages"]
+        )
     else:
         n_steps = math.ceil(len(full_tr) * pr.get("epochs", 2) / (bs * acc))
     del m
-    return {"fit_s": fit_s, "sec_per_step": sec_step, "steps_per_fit": n_steps,
-            "est_hours": sec_step * n_steps * 6 / 3600 * 1.1}  # +10% cho dự đoán
+    return {
+        "fit_s": fit_s,
+        "sec_per_step": sec_step,
+        "steps_per_fit": n_steps,
+        "est_hours": sec_step * n_steps * 6 / 3600 * 1.1,
+    }  # +10% cho dự đoán
 
 
 def check_embed(name, cfg, tiny, va, n_texts):
@@ -77,23 +84,35 @@ def check_embed(name, cfg, tiny, va, n_texts):
     cache = EmbeddingCache(pr["model_name"])
     cache.store, cache.path = {}, Path(tempfile.mkdtemp()) / "speed.npz"  # cache tạm, không bẩn cache thật
     texts = [f"{t} [{i}]" for i, t in enumerate(tiny.text.tolist()[:256])]  # chuỗi mới -> đo tốc độ thật
-    cache.encode(texts[:16], prefix=pr.get("prefix", ""), batch_size=pr.get("batch_size", 32),
-                 max_seq_length=pr.get("max_seq_length", 256))  # khởi động
+    cache.encode(
+        texts[:16],
+        prefix=pr.get("prefix", ""),
+        batch_size=pr.get("batch_size", 32),
+        max_seq_length=pr.get("max_seq_length", 256),
+    )  # khởi động
     t0 = time.time()
-    cache.encode(texts[16:], prefix=pr.get("prefix", ""), batch_size=pr.get("batch_size", 32),
-                 max_seq_length=pr.get("max_seq_length", 256))
+    cache.encode(
+        texts[16:],
+        prefix=pr.get("prefix", ""),
+        batch_size=pr.get("batch_size", 32),
+        max_seq_length=pr.get("max_seq_length", 256),
+    )
     per_text = (time.time() - t0) / max(1, len(texts) - 16)
     m = build_model(c).fit(tiny)
     p = m.predict_proba(va)
     assert p.shape == (len(va), 18) and np.isfinite(p).all(), "proba lỗi"
-    return {"fit_s": np.nan, "sec_per_step": per_text, "steps_per_fit": n_texts,
-            "est_hours": per_text * n_texts / 3600 * 1.2}  # embedding được cache -> mã hoá một lần
+    return {
+        "fit_s": np.nan,
+        "sec_per_step": per_text,
+        "steps_per_fit": n_texts,
+        "est_hours": per_text * n_texts / 3600 * 1.2,
+    }  # embedding được cache -> mã hoá một lần
 
 
 def gpu_check(names: list[str]) -> pd.DataFrame:
-    import torch
-
     import os
+
+    import torch
 
     assert torch.cuda.is_available() or os.environ.get("NTL_ALLOW_CPU_CHECK") == "1", "Không có CUDA"
     cuda = torch.cuda.is_available()
@@ -112,8 +131,12 @@ def gpu_check(names: list[str]) -> pd.DataFrame:
                 r = check_hf(n, cfg, tiny, va, _fold0_train(cfg, dev, pool))
             else:
                 r = check_embed(n, cfg, tiny, va, _n_unique_texts(cfg, dev, test, ood, pool))
-            r.update(model=n, ok=True, check_s=time.time() - t0,
-                     gpu_mem_gb=torch.cuda.max_memory_allocated() / 2**30 if cuda else 0.0)
+            r.update(
+                model=n,
+                ok=True,
+                check_s=time.time() - t0,
+                gpu_mem_gb=torch.cuda.max_memory_allocated() / 2**30 if cuda else 0.0,
+            )
             print(f"[gpucheck] {n}: OK — ước lượng {r['est_hours']:.2f} giờ, VRAM đỉnh {r['gpu_mem_gb']:.1f} GB")
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()

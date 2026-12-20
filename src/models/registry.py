@@ -21,5 +21,6 @@ MODEL_CLASSES = {
 
 def build_model(cfg: dict):
     cls = MODEL_CLASSES[cfg["class"]]
-    return cls(text_transform=cfg.get("text_transform"), first_n_words=cfg.get("first_n_words"),
-               **cfg.get("params", {}))
+    return cls(
+        text_transform=cfg.get("text_transform"), first_n_words=cfg.get("first_n_words"), **cfg.get("params", {})
+    )

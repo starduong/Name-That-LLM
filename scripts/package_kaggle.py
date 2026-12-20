@@ -11,6 +11,7 @@ Tạo kaggle_upload/<slug>/ gồm:
 và kaggle_upload/<slug>.zip (để tải lên qua giao diện web).
 Không chứa thông tin cá nhân; id Kaggle là chỗ trống YOUR_KAGGLE_USERNAME.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -85,8 +86,10 @@ def main():
     for name in ["official", "pool", "all"]:
         src = ROOT / "data" / "processed" / f"{name}.parquet"
         rows[name] = recompress(src, out / "processed" / f"{name}.parquet")
-        print(f"[pack] {name}: {rows[name]:,} dòng, {src.stat().st_size/2**20:.0f} MB -> "
-              f"{(out/'processed'/f'{name}.parquet').stat().st_size/2**20:.0f} MB")
+        print(
+            f"[pack] {name}: {rows[name]:,} dòng, {src.stat().st_size / 2**20:.0f} MB -> "
+            f"{(out / 'processed' / f'{name}.parquet').stat().st_size / 2**20:.0f} MB"
+        )
     for f in ["folds.csv", "test_prompts.txt"]:
         shutil.copy2(ROOT / "data" / "splits" / f, out / "splits" / f)
     for f in ["data_card.md", "grouping_threshold_tuning.csv", "label_conflict_clusters.csv"]:
@@ -96,13 +99,22 @@ def main():
         shutil.copy2(ROOT / "data" / "raw" / "SOURCES.md", out / "SOURCES.md")
 
     off = pq.read_table(out / "processed" / "official.parquet", columns=["is_proxy"]).to_pandas()
-    off_kind = "official_proxy dựng từ Open Pool — chưa có train.csv của cuộc thi" if off.is_proxy.any() else "train.csv chính thức"
-    (out / "README.md").write_text(README.format(n_off=rows["official"], n_pool=rows["pool"], n_all=rows["all"],
-                                                 off_kind=off_kind), encoding="utf-8")
-    meta = {"title": "Name That LLM - processed", "id": f"YOUR_KAGGLE_USERNAME/{a.slug}",
-            "licenses": [{"name": "CC-BY-SA-4.0"}],
-            "subtitle": "Cleaned, deduplicated, prompt-grouped splits for 18-class LLM attribution",
-            "keywords": ["nlp", "text classification"]}
+    off_kind = (
+        "official_proxy dựng từ Open Pool — chưa có train.csv của cuộc thi"
+        if off.is_proxy.any()
+        else "train.csv chính thức"
+    )
+    (out / "README.md").write_text(
+        README.format(n_off=rows["official"], n_pool=rows["pool"], n_all=rows["all"], off_kind=off_kind),
+        encoding="utf-8",
+    )
+    meta = {
+        "title": "Name That LLM - processed",
+        "id": f"YOUR_KAGGLE_USERNAME/{a.slug}",
+        "licenses": [{"name": "CC-BY-SA-4.0"}],
+        "subtitle": "Cleaned, deduplicated, prompt-grouped splits for 18-class LLM attribution",
+        "keywords": ["nlp", "text classification"],
+    }
     (out / "dataset-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     man = []
@@ -113,14 +125,14 @@ def main():
     (out / "MANIFEST.csv").write_text("path,bytes,rows,md5\n" + "\n".join(man) + "\n", encoding="utf-8")
 
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    print(f"[pack] thư mục {out} — {total/2**20:.0f} MB")
+    print(f"[pack] thư mục {out} — {total / 2**20:.0f} MB")
     if not a.no_zip:
         z = out.with_suffix(".zip")
         with zipfile.ZipFile(z, "w", compression=zipfile.ZIP_STORED) as zf:  # parquet đã nén zstd
             for p in sorted(out.rglob("*")):
                 if p.is_file():
                     zf.write(p, p.relative_to(out).as_posix())
-        print(f"[pack] zip {z} — {z.stat().st_size/2**20:.0f} MB")
+        print(f"[pack] zip {z} — {z.stat().st_size / 2**20:.0f} MB")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """T4: embedding câu cố định -> LogReg. Embedding được cache theo md5(text) để không tính lại."""
+
 from __future__ import annotations
 
 import hashlib
@@ -34,23 +35,36 @@ class EmbeddingCache:
             on_gpu = (device or ("cuda" if torch.cuda.is_available() else "cpu")).startswith("cuda")
             dt = torch.float16 if on_gpu else torch.float32
             try:
-                self._model = SentenceTransformer(self.model_name, device=device, trust_remote_code=True,
-                                                  model_kwargs={"dtype": dt})
+                self._model = SentenceTransformer(
+                    self.model_name, device=device, trust_remote_code=True, model_kwargs={"dtype": dt}
+                )
             except TypeError:  # transformers < 4.56 dùng torch_dtype
-                self._model = SentenceTransformer(self.model_name, device=device, trust_remote_code=True,
-                                                  model_kwargs={"torch_dtype": dt})
+                self._model = SentenceTransformer(
+                    self.model_name, device=device, trust_remote_code=True, model_kwargs={"torch_dtype": dt}
+                )
             self._model.max_seq_length = max_seq_length
         return self._model
 
-    def encode(self, texts: list[str], prefix: str = "", batch_size: int = 32, device: str | None = None,
-               max_seq_length: int = 256) -> np.ndarray:
+    def encode(
+        self,
+        texts: list[str],
+        prefix: str = "",
+        batch_size: int = 32,
+        device: str | None = None,
+        max_seq_length: int = 256,
+    ) -> np.ndarray:
         hs = [_h(prefix + t) for t in texts]
         missing = sorted({h: t for h, t in zip(hs, texts) if h not in self.store}.items())
         if missing:
             m = self._load_model(device, max_seq_length)
             print(f"[embed] {self.model_name}: mã hoá {len(missing):,} đoạn mới")
-            vecs = m.encode([prefix + t for _, t in missing], batch_size=batch_size, show_progress_bar=True,
-                            normalize_embeddings=True, convert_to_numpy=True)
+            vecs = m.encode(
+                [prefix + t for _, t in missing],
+                batch_size=batch_size,
+                show_progress_bar=True,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+            )
             for (h, _), v in zip(missing, vecs):
                 self.store[h] = v.astype(np.float32)
             np.savez(self.path, h=np.array(list(self.store)), v=np.vstack(list(self.store.values())))
@@ -70,8 +84,15 @@ def torch_logreg(X, y, sample_weight, C: float, n_classes: int, max_iter: int = 
     w = torch.as_tensor(cw[y] * np.asarray(sample_weight, dtype=np.float64), dtype=torch.float32, device=dev)
     W = torch.zeros(X.shape[1], n_classes, device=dev, requires_grad=True)
     b = torch.zeros(n_classes, device=dev, requires_grad=True)
-    opt = torch.optim.LBFGS([W, b], lr=1, max_iter=max_iter, tolerance_grad=1e-6, tolerance_change=1e-9,
-                            history_size=20, line_search_fn="strong_wolfe")
+    opt = torch.optim.LBFGS(
+        [W, b],
+        lr=1,
+        max_iter=max_iter,
+        tolerance_grad=1e-6,
+        tolerance_change=1e-9,
+        history_size=20,
+        line_search_fn="strong_wolfe",
+    )
     scale = float(w.sum())  # chia cho tổng trọng số để ổn định số học (cùng nghiệm)
 
     def closure():
@@ -104,8 +125,13 @@ class EmbedLR(BaseModel):
     def _X(self, df):
         p = self.params
         cache = EmbeddingCache(p["model_name"])
-        return cache.encode(self.texts(df), prefix=p.get("prefix", ""), batch_size=p.get("batch_size", 32),
-                            device=p.get("device"), max_seq_length=p.get("max_seq_length", 256))
+        return cache.encode(
+            self.texts(df),
+            prefix=p.get("prefix", ""),
+            batch_size=p.get("batch_size", 32),
+            device=p.get("device"),
+            max_seq_length=p.get("max_seq_length", 256),
+        )
 
     def fit(self, train_df, valid_df=None):
         X = self._X(train_df)
@@ -116,12 +142,14 @@ class EmbedLR(BaseModel):
         if torch.cuda.is_available() and self.params.get("solver", "auto") != "sklearn":
             classes = np.unique(y)
             yi = np.searchsorted(classes, y)
-            coef, icpt = torch_logreg(Xs, yi, w, self.params.get("C", 1.0), len(classes),
-                                      self.params.get("max_iter", 300))
+            coef, icpt = torch_logreg(
+                Xs, yi, w, self.params.get("C", 1.0), len(classes), self.params.get("max_iter", 300)
+            )
             self.clf = _LinearProba(coef, icpt, classes)
         else:
-            self.clf = LogisticRegression(C=self.params.get("C", 1.0), class_weight="balanced",
-                                          max_iter=self.params.get("max_iter", 300))
+            self.clf = LogisticRegression(
+                C=self.params.get("C", 1.0), class_weight="balanced", max_iter=self.params.get("max_iter", 300)
+            )
             self.clf.fit(Xs, y, sample_weight=w)
         return self
 

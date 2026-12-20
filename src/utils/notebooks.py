@@ -1,4 +1,5 @@
 """Chạy notebook theo thứ tự bằng nbconvert (kernel của .venv)."""
+
 from __future__ import annotations
 
 import os
@@ -12,7 +13,6 @@ def run_notebooks(names: list[str] | None = None, timeout: int = 6 * 3600, kerne
     import nbformat
     from nbconvert.preprocessors import ExecutePreprocessor
 
-    os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
     # kernelspec "ntl" được cài bằng `ipykernel install --sys-prefix` vào .venv/share/jupyter
     venv_share = str(ROOT / ".venv" / "share" / "jupyter")
     os.environ["JUPYTER_PATH"] = os.pathsep.join(filter(None, [venv_share, os.environ.get("JUPYTER_PATH")]))

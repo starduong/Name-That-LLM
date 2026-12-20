@@ -1,10 +1,12 @@
 """Bộ metric (mục 3.3)."""
+
 from __future__ import annotations
+
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import (balanced_accuracy_score, confusion_matrix, f1_score,
-                             recall_score)
+from sklearn.metrics import balanced_accuracy_score, confusion_matrix, f1_score, recall_score
 
 from src.labels import FAMILY_MAP, LABELS, LABELS_ARR
 
@@ -15,7 +17,7 @@ def expected_calibration_error(y_true, proba, classes=LABELS_ARR, n_bins: int = 
     correct = (proba.argmax(1) == y_idx).astype(float)
     bins = np.linspace(0, 1, n_bins + 1)
     ece = 0.0
-    for lo, hi in zip(bins[:-1], bins[1:]):
+    for lo, hi in pairwise(bins):
         m = (conf > lo) & (conf <= hi)
         if m.any():
             ece += m.mean() * abs(correct[m].mean() - conf[m].mean())
@@ -28,7 +30,7 @@ def reliability_curve(y_true, proba, classes=LABELS_ARR, n_bins: int = 15) -> pd
     correct = (proba.argmax(1) == y_idx).astype(float)
     bins = np.linspace(0, 1, n_bins + 1)
     rows = []
-    for lo, hi in zip(bins[:-1], bins[1:]):
+    for lo, hi in pairwise(bins):
         m = (conf > lo) & (conf <= hi)
         if m.any():
             rows.append({"bin_mid": (lo + hi) / 2, "conf": conf[m].mean(), "acc": correct[m].mean(), "n": int(m.sum())})

@@ -1,4 +1,5 @@
 """Giai đoạn 2: ba tập đánh giá cố định + cân bằng pool (bước 8)."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -20,16 +21,18 @@ def make_official_splits(official: pd.DataFrame, n_test_prompts: int, n_folds: i
     sgkf = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
     for f, (_, va) in enumerate(sgkf.split(dev, dev.model, groups=dev.prompt_id)):
         dev.iloc[va, dev.columns.get_loc("fold")] = f
-    folds = pd.concat([dev[["uid", "prompt_id", "model", "fold"]],
-                       off.iloc[test_idx][["uid", "prompt_id", "model"]].assign(fold=-1)])
+    folds = pd.concat(
+        [dev[["uid", "prompt_id", "model", "fold"]], off.iloc[test_idx][["uid", "prompt_id", "model"]].assign(fold=-1)]
+    )
     SPLITS.mkdir(parents=True, exist_ok=True)
     (SPLITS / "test_prompts.txt").write_text("\n".join(test_prompts) + "\n", encoding="utf-8")
     folds.to_csv(SPLITS / "folds.csv", index=False)
     return test_prompts, folds
 
 
-def assign_pool_splits(pool: pd.DataFrame, test_prompts: list[str], cfg_splits: dict,
-                       link_sim: float, seed: int = 42) -> pd.DataFrame:
+def assign_pool_splits(
+    pool: pd.DataFrame, test_prompts: list[str], cfg_splits: dict, link_sim: float, seed: int = 42
+) -> pd.DataFrame:
     """split ∈ {train, ood, ood_unused, excluded_test_topic}; pool_rank để cân bằng theo prompt."""
     rng = np.random.default_rng(seed)
     pool = pool.copy()

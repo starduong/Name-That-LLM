@@ -6,6 +6,7 @@ Notebook nhúng toàn bộ mã nguồn (src/, configs/, scripts/verify_build.py)
 gắn dữ liệu đã xử lý từ Kaggle Dataset (scripts/package_kaggle.py), rồi chạy:
 kiểm tra build -> train song song (GPU0, GPU1, 2 luồng CPU) -> ensemble -> E8/E9 -> EDA -> đánh giá -> báo cáo.
 """
+
 from __future__ import annotations
 
 import sys
@@ -15,12 +16,15 @@ import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import make_notebooks as MN  # noqa: E402
+import make_notebooks as MN
 
 M, C = MN.M, MN.C
 
-EMBED = sorted([p for p in (ROOT / "src").rglob("*.py") if "__pycache__" not in p.parts]) + \
-    sorted((ROOT / "configs").rglob("*.yaml")) + [ROOT / "scripts" / "verify_build.py", ROOT / "requirements.txt"]
+EMBED = (
+    sorted([p for p in (ROOT / "src").rglob("*.py") if "__pycache__" not in p.parts])
+    + sorted((ROOT / "configs").rglob("*.yaml"))
+    + [ROOT / "scripts" / "verify_build.py", ROOT / "requirements.txt"]
+)
 
 INTRO = """# Name That LLM — toàn bộ pipeline trên Kaggle (GPU T4 ×2)
 
@@ -121,8 +125,10 @@ for d in ['/kaggle/working', str(Path.home())]:
 from huggingface_hub import HfApi
 t0 = time.time(); HfApi().model_info('microsoft/deberta-v3-base'); print(f'Hugging Face Hub: OK ({time.time()-t0:.1f}s)')"""
 
-DIRS = sorted({p.relative_to(ROOT).parent.as_posix() for p in EMBED} |
-              {"data/raw", "data/processed", "data/splits", "artifacts", "reports/figures", "logs", "notebooks"})
+DIRS = sorted(
+    {p.relative_to(ROOT).parent.as_posix() for p in EMBED}
+    | {"data/raw", "data/processed", "data/splits", "artifacts", "reports/figures", "logs", "notebooks"}
+)
 
 WORKDIR = f"""import os, sys, shutil, subprocess, time, json, glob, gc
 from pathlib import Path
@@ -375,7 +381,7 @@ print('HOÀN TẤT — không có lỗi.')"""
 def strip_setup(cell):
     kind, src = cell
     if kind == "code" and src.startswith(MN.SETUP):
-        src = src[len(MN.SETUP):].lstrip("\n")
+        src = src[len(MN.SETUP) :].lstrip("\n")
     return (kind, src)
 
 
@@ -389,8 +395,12 @@ def guard(cell, cond):
 
 
 def code_cells():
-    cells = [M("## 2. Mã nguồn dự án\n\nMỗi ô dưới đây ghi một tệp của dự án (`src/`, `configs/`, `scripts/verify_build.py`). "
-               "Logic nằm trong các tệp này; các phần sau chỉ gọi chúng.")]
+    cells = [
+        M(
+            "## 2. Mã nguồn dự án\n\nMỗi ô dưới đây ghi một tệp của dự án (`src/`, `configs/`, `scripts/verify_build.py`). "
+            "Logic nằm trong các tệp này; các phần sau chỉ gọi chúng."
+        )
+    ]
     group = None
     for p in EMBED:
         rel = p.relative_to(ROOT).as_posix()
@@ -410,37 +420,69 @@ def build():
     nb02 = [strip_setup(c) for c in MN.nb02]
     nb03 = MN.nb03
     nb04 = [strip_setup(c) for c in MN.nb04]
-    nb04[1] = ("code", nb04[1][1].replace("FINAL = True", "FINAL = OPEN_TEST").replace(MN.USE_SAVED_LINE, "USE_SAVED = False"))
+    nb04[1] = (
+        "code",
+        nb04[1][1].replace("FINAL = True", "FINAL = OPEN_TEST").replace(MN.USE_SAVED_LINE, "USE_SAVED = False"),
+    )
     assert "FINAL = OPEN_TEST" in nb04[1][1] and "USE_SAVED = False" in nb04[1][1]
 
     cells = [M(INTRO), M("## 1. Cấu hình và môi trường"), C(FLAGS), C(PIP), C(WORKDIR), C(HF_TOKEN)]
     cells += code_cells()
     cells += [M("### Kiểm tra môi trường (dừng ngay nếu thiếu thư viện / GPU / lỗi import)"), C(ENV_CHECK)]
-    cells += [M("## 3. Dữ liệu\n\nGắn dataset đã xử lý (symlink), hoặc dựng lại từ nguồn thô nếu có `train.csv` thật của cuộc thi."),
-              C(DATA), M("Chép `artifacts/` của lần chạy trước (nếu có) để chạy tiếp."), C(RESUME),
-              M("### Kiểm tra bất biến của bộ dữ liệu (37 kiểm tra; dừng nếu có FAIL)"), C(VERIFY),
-              C(KSETUP), M("### Tổng quan bộ dữ liệu (notebook 01)")] + nb01_show
-    cells += [M("## 4. Huấn luyện song song\n\n"
-                "| tiến trình | mô hình |\n|---|---|\n"
-                "| **gpu0** | T5 DeBERTa-v3-base → DeBERTa-v3-large |\n"
-                "| **gpu1** | T4 embedding (all-mpnet, e5-large, Qwen3-Embedding) → T6 LoRA Qwen3-1.7B |\n"
-                "| **cpuA** | T0 random/majority, T1 văn phong (LR, LightGBM), T2 char/word/NB-SVM, T7 2 tầng, T3 char + pool |\n"
-                "| **cpuB** | T3 word-SVM/NB-SVM + pool, rồi thí nghiệm E1, E2, E5, E6, E7, E3, E4 |\n\n"
-                "Mỗi mô hình: 5 fold theo prompt → OOF → fit lại toàn bộ dev → dự đoán Test-Official (chưa chấm) và Test-OOD. "
-                "Log: `logs/<tiến trình>.log`; kết quả: `artifacts/results.csv`; lỗi: `artifacts/failures/`."),
-              C(PLAN), M("### Tải trước mô hình Hugging Face"), C(PREFETCH), M("### Kiểm tra GPU trước khi train dài\n\nMỗi mô hình GPU chạy vài bước train thật (đúng cấu hình fp16/LoRA), "
-                          "dự đoán, lưu rồi nạp lại; đo thời gian mỗi bước để ước lượng tổng thời gian. Lỗi ở đây dừng notebook sau vài phút."),
-              C(GPUCHECK), M("### Chạy 4 tiến trình nền"), C(LAUNCH),
-              M("Theo dõi đến khi xong (cập nhật mỗi 2 phút)."), C(WAIT),
-              M("### Trạng thái từng mô hình"), C(STATUS),
-              M("### T4 / T5 DeBERTa / T6 LoRA — BA từng fold và đường loss"), C(GPU_FOLDS),
-              M("## 5. Kết quả, ensemble (T8), thí nghiệm E1–E9")]
-    cells += nb03[3:9]          # T8 ensemble, bảng kết quả, biểu đồ BA
+    cells += [
+        M(
+            "## 3. Dữ liệu\n\nGắn dataset đã xử lý (symlink), hoặc dựng lại từ nguồn thô nếu có `train.csv` thật của cuộc thi."
+        ),
+        C(DATA),
+        M("Chép `artifacts/` của lần chạy trước (nếu có) để chạy tiếp."),
+        C(RESUME),
+        M("### Kiểm tra bất biến của bộ dữ liệu (37 kiểm tra; dừng nếu có FAIL)"),
+        C(VERIFY),
+        C(KSETUP),
+        M("### Tổng quan bộ dữ liệu (notebook 01)"),
+        *nb01_show,
+    ]
+    cells += [
+        M(
+            "## 4. Huấn luyện song song\n\n"
+            "| tiến trình | mô hình |\n|---|---|\n"
+            "| **gpu0** | T5 DeBERTa-v3-base → DeBERTa-v3-large |\n"
+            "| **gpu1** | T4 embedding (all-mpnet, e5-large, Qwen3-Embedding) → T6 LoRA Qwen3-1.7B |\n"
+            "| **cpuA** | T0 random/majority, T1 văn phong (LR, LightGBM), T2 char/word/NB-SVM, T7 2 tầng, T3 char + pool |\n"
+            "| **cpuB** | T3 word-SVM/NB-SVM + pool, rồi thí nghiệm E1, E2, E5, E6, E7, E3, E4 |\n\n"
+            "Mỗi mô hình: 5 fold theo prompt → OOF → fit lại toàn bộ dev → dự đoán Test-Official (chưa chấm) và Test-OOD. "
+            "Log: `logs/<tiến trình>.log`; kết quả: `artifacts/results.csv`; lỗi: `artifacts/failures/`."
+        ),
+        C(PLAN),
+        M("### Tải trước mô hình Hugging Face"),
+        C(PREFETCH),
+        M(
+            "### Kiểm tra GPU trước khi train dài\n\nMỗi mô hình GPU chạy vài bước train thật (đúng cấu hình fp16/LoRA), "
+            "dự đoán, lưu rồi nạp lại; đo thời gian mỗi bước để ước lượng tổng thời gian. Lỗi ở đây dừng notebook sau vài phút."
+        ),
+        C(GPUCHECK),
+        M("### Chạy 4 tiến trình nền"),
+        C(LAUNCH),
+        M("Theo dõi đến khi xong (cập nhật mỗi 2 phút)."),
+        C(WAIT),
+        M("### Trạng thái từng mô hình"),
+        C(STATUS),
+        M("### T4 / T5 DeBERTa / T6 LoRA — BA từng fold và đường loss"),
+        C(GPU_FOLDS),
+        M("## 5. Kết quả, ensemble (T8), thí nghiệm E1–E9"),
+    ]
+    cells += nb03[3:9]  # T8 ensemble, bảng kết quả, biểu đồ BA
     cells += [C(ABL_POST)] + [guard(c, "len(ab)") for c in nb03[10:]]
     cells += [M("## 6. EDA chuyên sâu (notebook 02)\n\nChạy khi `RUN_EDA = True`.")]
     cells += [guard(c, "RUN_EDA") for c in nb02[1:]]
-    cells += [C(EDA_FREE), M("## 7. Đánh giá, phân tích lỗi, độ bền (notebook 04)\n\n"
-                             "`OPEN_TEST = True` mở **Test-Official** — chỉ một lần.")] + nb04[1:]
+    cells += [
+        C(EDA_FREE),
+        M(
+            "## 7. Đánh giá, phân tích lỗi, độ bền (notebook 04)\n\n"
+            "`OPEN_TEST = True` mở **Test-Official** — chỉ một lần."
+        ),
+        *nb04[1:],
+    ]
     cells += [M("## 8. Báo cáo cuối và đóng gói kết quả"), C(REPORT), C(PACK), C(FINAL_CHECK)]
     return cells
 
@@ -452,5 +494,7 @@ if __name__ == "__main__":
     n.metadata["kaggle"] = {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True, "isGpuEnabled": True}
     out = ROOT / "notebooks" / "kaggle_name_that_llm.ipynb"
     nbf.write(n, out)
-    print(f"wrote {out} — {len(cells)} ô, {sum(len(c[1]) for c in cells)/1024:.0f} KB mã/markdown, "
-          f"{len(EMBED)} tệp nhúng")
+    print(
+        f"wrote {out} — {len(cells)} ô, {sum(len(c[1]) for c in cells) / 1024:.0f} KB mã/markdown, "
+        f"{len(EMBED)} tệp nhúng"
+    )

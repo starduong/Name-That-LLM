@@ -4,6 +4,7 @@ P(model) = P(hãng) * P(model | hãng).
 Tầng 1: char TF-IDF + LogReg trên nhãn hãng.
 Tầng 2 (mỗi hãng có >1 mô hình): LinearSVC (hiệu chỉnh sigmoid) trên tần suất hư từ + char n-gram.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -28,31 +29,54 @@ class HierarchicalModel(BaseModel):
         w = self.w(train_df)
         fam = train_df["model"].map(FAMILY_MAP).to_numpy()
         # ---- tầng 1
-        self.vec1 = TfidfVectorizer(analyzer="char", ngram_range=(1, 5), lowercase=False, sublinear_tf=True,
-                                    min_df=2, max_features=p.get("max_features", 300_000), dtype=np.float32)
+        self.vec1 = TfidfVectorizer(
+            analyzer="char",
+            ngram_range=(1, 5),
+            lowercase=False,
+            sublinear_tf=True,
+            min_df=2,
+            max_features=p.get("max_features", 300_000),
+            dtype=np.float32,
+        )
         X1 = self.vec1.fit_transform(texts)
         if p.get("stage1_solver", "lbfgs") == "sgd":
             from sklearn.linear_model import SGDClassifier
 
-            self.clf1 = SGDClassifier(loss="log_loss", alpha=p.get("alpha1", 2e-6), max_iter=15, tol=None,
-                                      class_weight="balanced", n_jobs=6, random_state=42)
+            self.clf1 = SGDClassifier(
+                loss="log_loss",
+                alpha=p.get("alpha1", 2e-6),
+                max_iter=15,
+                tol=None,
+                class_weight="balanced",
+                n_jobs=6,
+                random_state=42,
+            )
         else:
             self.clf1 = LogisticRegression(C=p.get("C1", 10.0), class_weight="balanced", max_iter=300)
         self.clf1.fit(X1, fam, sample_weight=w)
         # ---- tầng 2
-        self.fw = CountVectorizer(vocabulary=sorted(set(FUNCTION_WORDS)), lowercase=True,
-                                  token_pattern=r"(?u)\b\w+\b")
+        self.fw = CountVectorizer(vocabulary=sorted(set(FUNCTION_WORDS)), lowercase=True, token_pattern=r"(?u)\b\w+\b")
         self.stage2 = {}
         for f, models in FAMILY_MODELS.items():
             if len(models) < 2:
                 continue
             m = fam == f
             sub = [t for t, k in zip(texts, m) if k]
-            vec = TfidfVectorizer(analyzer="char", ngram_range=(2, 4), lowercase=False, sublinear_tf=True,
-                                  min_df=2, max_features=p.get("max_features2", 150_000), dtype=np.float32)
+            vec = TfidfVectorizer(
+                analyzer="char",
+                ngram_range=(2, 4),
+                lowercase=False,
+                sublinear_tf=True,
+                min_df=2,
+                max_features=p.get("max_features2", 150_000),
+                dtype=np.float32,
+            )
             X = self._x2(vec, sub, fit=True)
-            clf = CalibratedClassifierCV(LinearSVC(C=p.get("C2", 0.3), class_weight="balanced", max_iter=5000),
-                                         cv=group_splits(train_df[m]), method="sigmoid")
+            clf = CalibratedClassifierCV(
+                LinearSVC(C=p.get("C2", 0.3), class_weight="balanced", max_iter=5000),
+                cv=group_splits(train_df[m]),
+                method="sigmoid",
+            )
             clf.fit(X, train_df["model"].to_numpy()[m], sample_weight=w[m])
             self.stage2[f] = (vec, clf)
         return self
@@ -83,10 +107,6 @@ class HierarchicalModel(BaseModel):
                 out[:, LABEL2ID[models[0]]] = pfam
         return out / out.sum(1, keepdims=True)
 
-    def predict_family_proba(self, df):
-        pf = self.clf1.predict_proba(self.vec1.transform(self.texts(df)))
-        return {f: pf[:, i] for i, f in enumerate(self.clf1.classes_)}
-
     def n_params(self):
         n = self.clf1.coef_.size
         for _, clf in self.stage2.values():
@@ -94,4 +114,4 @@ class HierarchicalModel(BaseModel):
         return int(n)
 
 
-__all__ = ["HierarchicalModel", "FAMILIES"]
+__all__ = ["FAMILIES", "HierarchicalModel"]

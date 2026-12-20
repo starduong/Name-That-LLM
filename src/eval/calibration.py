@@ -1,4 +1,5 @@
 """Temperature scaling: p_T = softmax(log p / T), T chọn trên OOF bằng tối thiểu NLL."""
+
 from __future__ import annotations
 
 import numpy as np

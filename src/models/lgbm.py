@@ -1,4 +1,5 @@
 """T1: đặc trưng văn phong (~55 đặc trưng) -> LogReg / LightGBM."""
+
 from __future__ import annotations
 
 from sklearn.linear_model import LogisticRegression
@@ -23,15 +24,23 @@ class StyleModel(BaseModel):
         if p.get("clf", "lgbm") == "lgbm":
             import lightgbm as lgb
 
-            self.clf = lgb.LGBMClassifier(n_estimators=p.get("n_estimators", 300),
-                                          learning_rate=p.get("learning_rate", 0.05),
-                                          num_leaves=p.get("num_leaves", 31), class_weight="balanced",
-                                          subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-                                          min_child_samples=p.get("min_child_samples", 10),
-                                          random_state=42, n_jobs=p.get("n_jobs", 8), verbose=-1)
+            self.clf = lgb.LGBMClassifier(
+                n_estimators=p.get("n_estimators", 300),
+                learning_rate=p.get("learning_rate", 0.05),
+                num_leaves=p.get("num_leaves", 31),
+                class_weight="balanced",
+                subsample=0.8,
+                subsample_freq=1,
+                colsample_bytree=0.8,
+                min_child_samples=p.get("min_child_samples", 10),
+                random_state=42,
+                n_jobs=p.get("n_jobs", 8),
+                verbose=-1,
+            )
         else:
-            self.clf = make_pipeline(StandardScaler(),
-                                     LogisticRegression(C=p.get("C", 1.0), class_weight="balanced", max_iter=2000))
+            self.clf = make_pipeline(
+                StandardScaler(), LogisticRegression(C=p.get("C", 1.0), class_weight="balanced", max_iter=2000)
+            )
         fit_kw = {"sample_weight": w} if p.get("clf", "lgbm") == "lgbm" else {"logisticregression__sample_weight": w}
         self.clf.fit(X, y, **fit_kw)
         return self

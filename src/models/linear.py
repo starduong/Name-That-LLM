@@ -1,4 +1,5 @@
 """T2a char-TF-IDF + LogReg, T2b word-TF-IDF + LinearSVC, T2c NB-SVM. (T3 = cùng mô hình + pool)."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -21,16 +22,24 @@ class CharLR(BaseModel):
     solver='sgd'   : cùng hàm mất mát log-loss nhưng tối ưu bằng SGD (one-vs-rest, đa luồng) — nhanh hơn
                      ~13 lần ở quy mô pool trên CPU (benchmark 2k/lớp: BA 0.373 so với 0.384 của lbfgs).
     """
+
     name = "char_lr"
 
     def _vec(self):
         p = self.params
         analyzer = p.get("analyzer", "char")
         kw = {"token_pattern": WORD_TOKEN} if analyzer == "word" else {}
-        return TfidfVectorizer(analyzer=analyzer, ngram_range=tuple(p.get("ngram_range", (1, 5))),
-                               lowercase=p.get("lowercase", False), sublinear_tf=True,
-                               min_df=p.get("min_df", 2), max_features=p.get("max_features", 300_000),
-                               stop_words=p.get("stop_words"), dtype=np.float32, **kw)
+        return TfidfVectorizer(
+            analyzer=analyzer,
+            ngram_range=tuple(p.get("ngram_range", (1, 5))),
+            lowercase=p.get("lowercase", False),
+            sublinear_tf=True,
+            min_df=p.get("min_df", 2),
+            max_features=p.get("max_features", 300_000),
+            stop_words=p.get("stop_words"),
+            dtype=np.float32,
+            **kw,
+        )
 
     def fit(self, train_df, valid_df=None):
         self.vec = self._vec()
@@ -39,11 +48,19 @@ class CharLR(BaseModel):
         if p.get("solver", "lbfgs") == "sgd":
             from sklearn.linear_model import SGDClassifier
 
-            self.clf = SGDClassifier(loss="log_loss", alpha=p.get("alpha", 2e-6), max_iter=p.get("epochs", 15),
-                                     tol=None, class_weight="balanced", n_jobs=p.get("n_jobs", 6), random_state=42)
+            self.clf = SGDClassifier(
+                loss="log_loss",
+                alpha=p.get("alpha", 2e-6),
+                max_iter=p.get("epochs", 15),
+                tol=None,
+                class_weight="balanced",
+                n_jobs=p.get("n_jobs", 6),
+                random_state=42,
+            )
         else:
-            self.clf = LogisticRegression(C=p.get("C", 10.0), class_weight="balanced",
-                                          max_iter=p.get("max_iter", 300), solver="lbfgs")
+            self.clf = LogisticRegression(
+                C=p.get("C", 10.0), class_weight="balanced", max_iter=p.get("max_iter", 300), solver="lbfgs"
+            )
         self.clf.fit(X, self.y(train_df), sample_weight=self.w(train_df))
         return self
 
@@ -56,14 +73,22 @@ class CharLR(BaseModel):
 
 class WordSVC(BaseModel):
     """LinearSVC; xác suất qua CalibratedClassifierCV (sigmoid, 3 fold THEO PROMPT) để log loss có nghĩa."""
+
     name = "word_svc"
 
     def fit(self, train_df, valid_df=None):
         p = self.params
-        self.vec = TfidfVectorizer(analyzer="word", token_pattern=WORD_TOKEN, lowercase=p.get("lowercase", False),
-                                   ngram_range=tuple(p.get("ngram_range", (1, 3))), sublinear_tf=True,
-                                   min_df=p.get("min_df", 2), max_features=p.get("max_features", 500_000),
-                                   stop_words=p.get("stop_words"), dtype=np.float32)
+        self.vec = TfidfVectorizer(
+            analyzer="word",
+            token_pattern=WORD_TOKEN,
+            lowercase=p.get("lowercase", False),
+            ngram_range=tuple(p.get("ngram_range", (1, 3))),
+            sublinear_tf=True,
+            min_df=p.get("min_df", 2),
+            max_features=p.get("max_features", 500_000),
+            stop_words=p.get("stop_words"),
+            dtype=np.float32,
+        )
         X = self.vec.fit_transform(self.texts(train_df))
         base = LinearSVC(C=p.get("C", 0.5), class_weight="balanced", max_iter=5000)
         if p.get("calibrate", True):
@@ -85,14 +110,23 @@ class WordSVC(BaseModel):
 
 class NBSVM(BaseModel):
     """NB-SVM (Wang & Manning 2012): đặc trưng nhị phân nhân với log-count ratio, một-chọi-còn-lại."""
+
     name = "nbsvm"
 
     def fit(self, train_df, valid_df=None):
         p = self.params
-        self.vec = TfidfVectorizer(analyzer=p.get("analyzer", "word"), token_pattern=WORD_TOKEN,
-                                   ngram_range=tuple(p.get("ngram_range", (1, 3))), lowercase=False,
-                                   binary=True, use_idf=False, norm=None, min_df=p.get("min_df", 2),
-                                   max_features=p.get("max_features", 500_000), dtype=np.float32)
+        self.vec = TfidfVectorizer(
+            analyzer=p.get("analyzer", "word"),
+            token_pattern=WORD_TOKEN,
+            ngram_range=tuple(p.get("ngram_range", (1, 3))),
+            lowercase=False,
+            binary=True,
+            use_idf=False,
+            norm=None,
+            min_df=p.get("min_df", 2),
+            max_features=p.get("max_features", 500_000),
+            dtype=np.float32,
+        )
         X = self.vec.fit_transform(self.texts(train_df)).tocsr()
         y = self.y(train_df)
         w = self.w(train_df)

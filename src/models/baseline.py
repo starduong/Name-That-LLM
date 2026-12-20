@@ -1,4 +1,5 @@
 """T0: mốc sàn."""
+
 import numpy as np
 
 from src.labels import N_CLASSES
@@ -7,6 +8,7 @@ from src.models.base import BaseModel
 
 class RandomModel(BaseModel):
     """Đoán ngẫu nhiên đều: xác suất 1/18 cho mọi lớp (argmax ngẫu nhiên để BA ≈ 1/18)."""
+
     name = "random"
 
     def fit(self, train_df, valid_df=None):
@@ -21,6 +23,7 @@ class RandomModel(BaseModel):
 
 class MajorityModel(BaseModel):
     """Luôn đoán lớp nhiều nhất; xác suất = tần suất lớp trong train."""
+
     name = "majority"
 
     def fit(self, train_df, valid_df=None):

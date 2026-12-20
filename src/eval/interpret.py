@@ -1,4 +1,5 @@
 """Diễn giải mô hình (mục 6.3)."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -53,6 +54,7 @@ def gradient_x_input(model_dir: str, texts: list[str], max_len: int = 256) -> li
         toks = tok.convert_ids_to_tokens(enc["input_ids"][0])
         special = set(tok.all_special_tokens)
         keep = np.array([t not in special for t in toks])
-        score = score[keep] / max(float(np.abs(score[keep]).max(initial=0.0)), 1e-12)  # chuẩn hoá sau khi bỏ [CLS]/[SEP]
+        score = score[keep]  # bỏ [CLS]/[SEP] rồi mới chuẩn hoá
+        score = score / max(float(np.abs(score).max(initial=0.0)), 1e-12)
         out.append(list(zip([t for t, k in zip(toks, keep) if k], score.tolist())))
     return out

@@ -1,4 +1,5 @@
 """E1–E9 (mục 5.2). Chỉ chạy CV trên phần dev; không đụng Test-Official."""
+
 from __future__ import annotations
 
 import copy
@@ -22,11 +23,20 @@ OUT = ARTIFACTS / "ablations.csv"
 
 def _record(exp: str, variant: str, res: dict, extra: dict | None = None) -> dict:
     fm = res["fold_metrics"]
-    return {"experiment": exp, "variant": variant, "cv_ba_mean": fm.balanced_acc.mean(),
-            "cv_ba_std": fm.balanced_acc.std(ddof=1), "oof_ba": res["overall"]["balanced_acc"],
-            "ci_low": res["ci"]["ci_low"], "ci_high": res["ci"]["ci_high"],
-            "family_acc": res["overall"]["family_acc"], "within_family_acc": res["overall"]["within_family_acc"],
-            "log_loss": res["overall"]["log_loss"], "n_train_fold0": int(fm.n_train.iloc[0]), **(extra or {})}
+    return {
+        "experiment": exp,
+        "variant": variant,
+        "cv_ba_mean": fm.balanced_acc.mean(),
+        "cv_ba_std": fm.balanced_acc.std(ddof=1),
+        "oof_ba": res["overall"]["balanced_acc"],
+        "ci_low": res["ci"]["ci_low"],
+        "ci_high": res["ci"]["ci_high"],
+        "family_acc": res["overall"]["family_acc"],
+        "within_family_acc": res["overall"]["within_family_acc"],
+        "log_loss": res["overall"]["log_loss"],
+        "n_train_fold0": int(fm.n_train.iloc[0]),
+        **(extra or {}),
+    }
 
 
 def _cv(cfg, data):
@@ -75,23 +85,30 @@ def _raw_pool_extras(dev: pd.DataFrame, test: pd.DataFrame) -> pd.DataFrame:
     Vẫn áp lọc rò rỉ (cosine ≥ 0.85 với official) và tính liên kết chủ đề để loại theo fold."""
     allp = load_processed("all")
     quality = {"length", "duplicate", "label_conflict", "weak_label_proxy"}
-    ex = allp[(allp.source != "official") & allp.drop_reason.isin(quality) & allp.model.notna()
-              & allp.n_words.between(20, 400)].copy()
+    ex = allp[
+        (allp.source != "official")
+        & allp.drop_reason.isin(quality)
+        & allp.model.notna()
+        & allp.n_words.between(20, 400)
+    ].copy()
     off = pd.concat([dev, test])
     # rò rỉ
-    vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2, stop_words="english", max_features=300_000,
-                          dtype=np.float32).fit(pd.concat([off.text, ex.text.sample(min(60_000, len(ex)), random_state=42)]))
-    O = normalize(vec.transform(off.text))
+    vec = TfidfVectorizer(
+        ngram_range=(1, 2), min_df=2, stop_words="english", max_features=300_000, dtype=np.float32
+    ).fit(pd.concat([off.text, ex.text.sample(min(60_000, len(ex)), random_state=42)]))
+    off_mat = normalize(vec.transform(off.text))
     mc = np.zeros(len(ex), np.float32)
     for s in range(0, len(ex), 20_000):
-        mc[s:s + 20_000] = (normalize(vec.transform(ex.text.iloc[s:s + 20_000])) @ O.T).max(1).toarray().ravel()
+        mc[s : s + 20_000] = (
+            (normalize(vec.transform(ex.text.iloc[s : s + 20_000])) @ off_mat.T).max(1).toarray().ravel()
+        )
     ex = ex[mc < data_config()["leakage"]["max_cos_official"]]
     # liên kết chủ đề
     cv = content_vectorizer().fit(pd.concat([off.text, ex.text.sample(min(60_000, len(ex)), random_state=42)]))
     C, pids = group_centroids(cv.transform(off.text), off.prompt_id.to_numpy())
     link, sim = [], []
     for s in range(0, len(ex), 20_000):
-        S = (normalize(cv.transform(ex.text.iloc[s:s + 20_000])) @ C.T).toarray()
+        S = (normalize(cv.transform(ex.text.iloc[s : s + 20_000])) @ C.T).toarray()
         j = S.argmax(1)
         link.append(pids[j])
         sim.append(S[np.arange(len(j)), j])
@@ -113,8 +130,9 @@ def e4_filter(spec, base, data):
     raw = pd.concat([pool, extras], ignore_index=True)
     raw = raw.sample(frac=1.0, random_state=42)
     raw["pool_rank"] = raw.groupby("model").cumcount()  # lấy ngẫu nhiên, không phân tầng theo prompt
-    rows.append(_record("E4", "unfiltered", _cv(cfg, (dev, test, ood, raw)),
-                        {"pool_n": n, "n_extra_rows": len(extras)}))
+    rows.append(
+        _record("E4", "unfiltered", _cv(cfg, (dev, test, ood, raw)), {"pool_n": n, "n_extra_rows": len(extras)})
+    )
     return rows
 
 
@@ -139,9 +157,18 @@ def e8_hierarchy(spec, data):
         p = p[pd.Series(np.arange(len(u)), index=u).reindex(dev.uid).to_numpy()]
         m = evaluate(dev.model, p)
         ci = bootstrap_ba(dev.model.to_numpy(), p, dev.prompt_id.to_numpy())
-        rows.append({"experiment": "E8", "variant": f"{v}:{name}", "oof_ba": m["balanced_acc"],
-                     "ci_low": ci["ci_low"], "ci_high": ci["ci_high"], "family_acc": m["family_acc"],
-                     "within_family_acc": m["within_family_acc"], "log_loss": m["log_loss"]})
+        rows.append(
+            {
+                "experiment": "E8",
+                "variant": f"{v}:{name}",
+                "oof_ba": m["balanced_acc"],
+                "ci_low": ci["ci_low"],
+                "ci_high": ci["ci_high"],
+                "family_acc": m["family_acc"],
+                "within_family_acc": m["within_family_acc"],
+                "log_loss": m["log_loss"],
+            }
+        )
     return rows
 
 
@@ -156,8 +183,9 @@ def e9_group(data):
         p = p[pd.Series(np.arange(len(u)), index=u).reindex(dev.uid).to_numpy()]
         ind = evaluate(dev.model, p)["balanced_acc"]
         grp = evaluate(dev.model, hungarian_proba(p, dev.prompt_id.to_numpy()))["balanced_acc"]
-        rows.append({"experiment": "E9", "variant": name, "oof_ba": ind, "oof_ba_group_hungarian": grp,
-                     "gain": grp - ind})
+        rows.append(
+            {"experiment": "E9", "variant": name, "oof_ba": ind, "oof_ba_group_hungarian": grp, "gain": grp - ind}
+        )
     return rows
 
 
@@ -185,21 +213,17 @@ def run_ablations(which: list[str] | None = None) -> pd.DataFrame:
 
 
 def _run_one(e, spec, data):
-    if True:  # noqa: SIM108
-        if e in ("E1", "E5", "E6"):
-            rows = e_transform(e, spec[e], spec["base_official"], data)
-        elif e == "E2":
-            rows = e2_stopwords(spec[e], spec["base_word"], data)
-        elif e == "E3":
-            rows = e3_pool_size(spec[e], spec["base_pool"], data)
-        elif e == "E4":
-            rows = e4_filter(spec[e], spec["base_pool"], data)
-        elif e == "E7":
-            rows = e7_first_n(spec[e], spec["base_official"], data)
-        elif e == "E8":
-            rows = e8_hierarchy(spec[e], data)
-        elif e == "E9":
-            rows = e9_group(data)
-        else:
-            raise ValueError(e)
-        return rows
+    runners = {
+        "E1": lambda: e_transform(e, spec[e], spec["base_official"], data),
+        "E5": lambda: e_transform(e, spec[e], spec["base_official"], data),
+        "E6": lambda: e_transform(e, spec[e], spec["base_official"], data),
+        "E2": lambda: e2_stopwords(spec[e], spec["base_word"], data),
+        "E3": lambda: e3_pool_size(spec[e], spec["base_pool"], data),
+        "E4": lambda: e4_filter(spec[e], spec["base_pool"], data),
+        "E7": lambda: e7_first_n(spec[e], spec["base_official"], data),
+        "E8": lambda: e8_hierarchy(spec[e], data),
+        "E9": lambda: e9_group(data),
+    }
+    if e not in runners:
+        raise ValueError(e)
+    return runners[e]()

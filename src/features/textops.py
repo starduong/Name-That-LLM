@@ -1,4 +1,5 @@
 """Biến đổi văn bản dùng cho ablation (E1, E5, E6, E7) và kiểm tra độ bền (6.4)."""
+
 from __future__ import annotations
 
 import re
@@ -7,8 +8,7 @@ import zlib
 
 import numpy as np
 
-_PUNCT_FOLD = str.maketrans({"—": "-", "–": "-", "‘": "'", "’": "'", "“": '"',
-                             "”": '"', "…": "..."})
+_PUNCT_FOLD = str.maketrans({"—": "-", "–": "-", "‘": "'", "’": "'", "“": '"', "”": '"', "…": "..."})
 
 
 def lowercase(t: str) -> str:

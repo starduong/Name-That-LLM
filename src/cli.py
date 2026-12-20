@@ -1,31 +1,36 @@
 """Điểm vào dòng lệnh: python -m src.cli <stage> [...]
 
-  download              tải dữ liệu (kagglehub) + data/raw/SOURCES.md
-  data                  giai đoạn 1: all/official/pool.parquet + data_card.md + splits
-  eda                   giai đoạn 3: chạy notebook 02_eda
-  train MODEL [...]     giai đoạn 4: run_cv cho từng mô hình (hoặc 'all' / 'cpu')
-  ablations [E1 ...]    thí nghiệm E1–E9
-  ensemble              T8
-  eval [--final]        giai đoạn 5; --final mở Test-Official MỘT LẦN
-  report                sinh reports/final_report.md
-  notebooks             chạy lại 4 notebook theo thứ tự
-  gpucheck [MODEL ...]  thử nhanh các mô hình GPU (vài bước train + lưu/nạp) và ước lượng thời gian
+download              tải dữ liệu (kagglehub) + data/raw/SOURCES.md
+data                  giai đoạn 1: all/official/pool.parquet + data_card.md + splits
+eda                   giai đoạn 3: chạy notebook 02_eda
+train MODEL [...]     giai đoạn 4: run_cv cho từng mô hình (hoặc 'all' / 'cpu')
+ablations [E1 ...]    thí nghiệm E1–E9
+ensemble              T8
+eval [--final]        giai đoạn 5; --final mở Test-Official MỘT LẦN
+report                sinh reports/final_report.md
+notebooks             chạy lại 4 notebook theo thứ tự
+gpucheck [MODEL ...]  thử nhanh các mô hình GPU (vài bước train + lưu/nạp) và ước lượng thời gian
 """
+
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 
-os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
-for _s in (sys.stdout, sys.stderr):  # console Windows mặc định cp1252
-    try:
-        _s.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:  # noqa: BLE001
-        pass
-
-CPU_MODELS = ["random", "majority", "style_lr", "style_lgbm", "char_lr", "word_svc", "nbsvm",
-              "char_lr_pool", "word_svc_pool", "nbsvm_pool", "embed_mpnet", "hierarchical"]
+CPU_MODELS = [
+    "random",
+    "majority",
+    "style_lr",
+    "style_lgbm",
+    "char_lr",
+    "word_svc",
+    "nbsvm",
+    "char_lr_pool",
+    "word_svc_pool",
+    "nbsvm_pool",
+    "embed_mpnet",
+    "hierarchical",
+]
 GPU_MODELS = ["embed_e5", "embed_qwen3", "deberta_base", "deberta_large", "lora_qwen_kaggle", "lora_qwen"]
 GPU_MODELS_KAGGLE = ["deberta_base", "deberta_large", "embed_mpnet", "embed_e5", "embed_qwen3", "lora_qwen_kaggle"]
 

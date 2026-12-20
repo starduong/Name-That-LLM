@@ -4,6 +4,7 @@
 - Cross-entropy có trọng số theo sample_weight (official = 3, pool = 1).
 - Warmup tuyến tính 10%, lưu checkpoint mỗi epoch để chịu được ngắt phiên Colab/Kaggle.
 """
+
 from __future__ import annotations
 
 import json
@@ -76,8 +77,12 @@ class _DS:
         return len(self.y)
 
     def __getitem__(self, i):
-        return {"input_ids": self.enc["input_ids"][i], "attention_mask": self.enc["attention_mask"][i],
-                "labels": int(self.y[i]), "weight": float(self.w[i])}
+        return {
+            "input_ids": self.enc["input_ids"][i],
+            "attention_mask": self.enc["attention_mask"][i],
+            "labels": int(self.y[i]),
+            "weight": float(self.w[i]),
+        }
 
 
 class HFClassifier(BaseModel):
@@ -111,9 +116,12 @@ class HFClassifier(BaseModel):
             else:
                 ids.append(b["input_ids"] + [pad] * n)
                 am.append(b["attention_mask"] + [0] * n)
-        return {"input_ids": torch.tensor(ids), "attention_mask": torch.tensor(am),
-                "labels": torch.tensor([b["labels"] for b in batch]),
-                "weight": torch.tensor([b["weight"] for b in batch], dtype=torch.float32)}
+        return {
+            "input_ids": torch.tensor(ids),
+            "attention_mask": torch.tensor(am),
+            "labels": torch.tensor([b["labels"] for b in batch]),
+            "weight": torch.tensor([b["weight"] for b in batch], dtype=torch.float32),
+        }
 
     def _encode(self, df):
         return self.tok(self.texts(df), truncation=True, max_length=self.params.get("max_len", 256))
@@ -125,8 +133,13 @@ class HFClassifier(BaseModel):
 
         p = self.params
         ds = _DS(self._encode(df), self.y(df), self.w(df))
-        dl = DataLoader(ds, batch_size=p.get("batch_size", 8), shuffle=True, collate_fn=self._collate,
-                        generator=torch.Generator().manual_seed(42))
+        dl = DataLoader(
+            ds,
+            batch_size=p.get("batch_size", 8),
+            shuffle=True,
+            collate_fn=self._collate,
+            generator=torch.Generator().manual_seed(42),
+        )
         accum = p.get("grad_accum", 1)
         steps = math.ceil(len(dl) * epochs / accum)
         if p.get("max_steps"):
@@ -159,8 +172,10 @@ class HFClassifier(BaseModel):
                     step += 1
                     self.step_times.append(time.time())
                     if step % 50 == 0:
-                        print(f"[{self.name}:{tag}] step {step}/{steps} loss {loss.item() * accum:.4f} "
-                              f"({time.time() - t0:.0f}s)")
+                        print(
+                            f"[{self.name}:{tag}] step {step}/{steps} loss {loss.item() * accum:.4f} "
+                            f"({time.time() - t0:.0f}s)"
+                        )
                     if step >= steps:
                         break
             if p.get("checkpoint_dir"):
@@ -193,8 +208,9 @@ class HFClassifier(BaseModel):
         with torch.no_grad():
             for b in dl:
                 with torch.autocast(self.device.type, dtype=torch.float16, enabled=use_amp):
-                    lg = self.model(input_ids=b["input_ids"].to(self.device),
-                                    attention_mask=b["attention_mask"].to(self.device)).logits
+                    lg = self.model(
+                        input_ids=b["input_ids"].to(self.device), attention_mask=b["attention_mask"].to(self.device)
+                    ).logits
                 out.append(torch.softmax(lg.float(), -1).cpu().numpy())
         return np.vstack(out)
 
@@ -206,10 +222,18 @@ class HFClassifier(BaseModel):
         path.mkdir(parents=True, exist_ok=True)
         self.model.save_pretrained(path)
         self.tok.save_pretrained(path)
-        (path / "ntl_meta.json").write_text(json.dumps({"class": type(self).__name__, "params": self.params,
-                                                        "text_transform": self.text_transform,
-                                                        "first_n_words": self.first_n_words}, default=str),
-                                            encoding="utf-8")
+        (path / "ntl_meta.json").write_text(
+            json.dumps(
+                {
+                    "class": type(self).__name__,
+                    "params": self.params,
+                    "text_transform": self.text_transform,
+                    "first_n_words": self.first_n_words,
+                },
+                default=str,
+            ),
+            encoding="utf-8",
+        )
 
     @staticmethod
     def load_dir(path):
@@ -226,6 +250,7 @@ class HFClassifier(BaseModel):
 
 class DebertaClassifier(HFClassifier):
     """T5: fine-tune toàn bộ DeBERTa-v3 (base -> large)."""
+
     name = "deberta"
 
     def build_model(self, device):
@@ -234,8 +259,9 @@ class DebertaClassifier(HFClassifier):
 
         # transformers 5 mặc định dtype="auto" -> checkpoint DeBERTa-v3 lưu fp16 sẽ nạp ở fp16 và GradScaler lỗi
         # "Attempting to unscale FP16 gradients". Trọng số chủ luôn fp32; fp16 chỉ qua autocast.
-        m = from_pretrained_compat(AutoModelForSequenceClassification, self.params["model_name"],
-                                   dtype=torch.float32, num_labels=N_CLASSES)
+        m = from_pretrained_compat(
+            AutoModelForSequenceClassification, self.params["model_name"], dtype=torch.float32, num_labels=N_CLASSES
+        )
         return m.to(device)
 
     def load_trained(self, path, device):
@@ -246,7 +272,9 @@ class DebertaClassifier(HFClassifier):
 
 
 class LoraClassifier(HFClassifier):
-    """T6: LoRA trên LLM 7–8B làm classifier (có thể cắt còn ~24 layer, 4-bit nếu có bitsandbytes)."""
+    """T6: LoRA trên LLM decoder làm classifier: Qwen3-1.7B fp16 (Kaggle T4) hoặc Qwen3-8B 4-bit cắt ~24 layer
+    (cần bitsandbytes, GPU >= 24 GB)."""
+
     name = "lora"
 
     def build_tokenizer(self, source=None):
@@ -264,8 +292,9 @@ class LoraClassifier(HFClassifier):
         if p.get("load_in_4bit") and device.type == "cuda":
             from transformers import BitsAndBytesConfig
 
-            kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                                                           bnb_4bit_compute_dtype=torch.float16)
+            kw["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16
+            )
             kw["device_map"] = {"": 0}
         if p.get("keep_layers"):  # chỉ nạp n layer đầu: nhanh hơn, ít VRAM, mất ít độ chính xác (theo cộng đồng)
             kw["num_hidden_layers"] = p["keep_layers"]
@@ -295,10 +324,15 @@ class LoraClassifier(HFClassifier):
         elif p.get("gradient_checkpointing", True) and device.type == "cuda":
             m.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
             m.enable_input_require_grads()
-        cfg = LoraConfig(task_type=TaskType.SEQ_CLS, r=p.get("r", 16), lora_alpha=p.get("alpha", 32),
-                         lora_dropout=p.get("dropout", 0.05),
-                         target_modules=p.get("target_modules", ["q_proj", "k_proj", "v_proj", "o_proj",
-                                                                 "gate_proj", "up_proj", "down_proj"]))
+        cfg = LoraConfig(
+            task_type=TaskType.SEQ_CLS,
+            r=p.get("r", 16),
+            lora_alpha=p.get("alpha", 32),
+            lora_dropout=p.get("dropout", 0.05),
+            target_modules=p.get(
+                "target_modules", ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+            ),
+        )
         m = get_peft_model(m, cfg)
         named = dict(m.named_parameters())
         if not any("score" in n and prm.requires_grad for n, prm in named.items()):

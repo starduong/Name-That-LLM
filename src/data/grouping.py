@@ -7,6 +7,7 @@
   (average linkage, cosine distance, ngưỡng ~0.6–0.7) được chạy trong từng thành phần liên
   thông của đồ thị láng giềng (để mở rộng được tới hàng chục nghìn đơn vị).
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -22,9 +23,16 @@ from src.data.dedup import md5, norm_for_hash
 
 
 def content_vectorizer(max_features: int = 100_000) -> TfidfVectorizer:
-    return TfidfVectorizer(stop_words="english", lowercase=True, min_df=3, max_df=0.3,
-                           max_features=max_features, sublinear_tf=True,
-                           token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z]+\b", dtype=np.float32)
+    return TfidfVectorizer(
+        stop_words="english",
+        lowercase=True,
+        min_df=3,
+        max_df=0.3,
+        max_features=max_features,
+        sublinear_tf=True,
+        token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z]+\b",
+        dtype=np.float32,
+    )
 
 
 def prompt_hash(prompt_text: str) -> str:
@@ -33,8 +41,7 @@ def prompt_hash(prompt_text: str) -> str:
 
 def group_centroids(X: sp.csr_matrix, groups: np.ndarray) -> tuple[sp.csr_matrix, np.ndarray]:
     codes, uniq = pd.factorize(groups)
-    G = sp.csr_matrix((np.ones(len(codes), np.float32), (codes, np.arange(len(codes)))),
-                      shape=(len(uniq), len(codes)))
+    G = sp.csr_matrix((np.ones(len(codes), np.float32), (codes, np.arange(len(codes)))), shape=(len(uniq), len(codes)))
     C = normalize(G @ X)
     return C.tocsr(), np.asarray(uniq)
 
@@ -58,8 +65,9 @@ class UnitProjector:
         return self.transform_matrix(self.vec.transform(texts))
 
 
-def cluster_units(E: np.ndarray, threshold: float, chunk: int = 1000, max_comp: int = 4000, top_k: int = 30,
-                  seed: int = 42) -> np.ndarray:
+def cluster_units(
+    E: np.ndarray, threshold: float, chunk: int = 1000, max_comp: int = 4000, top_k: int = 30, seed: int = 42
+) -> np.ndarray:
     """Agglomerative (average linkage, cosine distance <= threshold) cho các hàng của E (dày, đã chuẩn hoá L2).
 
     1) đồ thị top-k láng giềng có cosine >= 1 - threshold; 2) thành phần liên thông; 3) agglomerative
@@ -69,7 +77,7 @@ def cluster_units(E: np.ndarray, threshold: float, chunk: int = 1000, max_comp: 
     rows, cols = [], []
     k = min(top_k, n - 1)
     for s in range(0, n, chunk):
-        S = E[s:s + chunk] @ E.T
+        S = E[s : s + chunk] @ E.T
         S[np.arange(S.shape[0]), np.arange(s, s + S.shape[0])] = -1  # bỏ chính nó
         if k <= 0:
             continue
@@ -105,16 +113,18 @@ def cluster_units(E: np.ndarray, threshold: float, chunk: int = 1000, max_comp: 
             D = 1.0 - E[m] @ E[m].T
             np.clip(D, 0, 2, out=D)
             np.fill_diagonal(D, 0)
-            ag = AgglomerativeClustering(n_clusters=None, metric="precomputed", linkage="average",
-                                         distance_threshold=threshold)
+            ag = AgglomerativeClustering(
+                n_clusters=None, metric="precomputed", linkage="average", distance_threshold=threshold
+            )
             lab = ag.fit_predict(D.astype(np.float64))
             labels[m] = lab + next_id
             next_id += lab.max() + 1
     return labels
 
 
-def tune_threshold(df_with_prompt: pd.DataFrame, proj: "UnitProjector", thresholds: list[float],
-                   n_sample: int, seed: int = 42) -> pd.DataFrame:
+def tune_threshold(
+    df_with_prompt: pd.DataFrame, proj: UnitProjector, thresholds: list[float], n_sample: int, seed: int = 42
+) -> pd.DataFrame:
     """Kiểm tra ngưỡng trên nguồn có prompt thật: mỗi đoạn là 1 đơn vị, so cụm với prompt hash."""
     g = df_with_prompt.groupby("prompt_id")
     # lấy theo nhóm để mỗi prompt có nhiều đoạn
@@ -126,11 +136,17 @@ def tune_threshold(df_with_prompt: pd.DataFrame, proj: "UnitProjector", threshol
     out = []
     for t in thresholds:
         lab = cluster_units(E, t)
-        out.append({"threshold": t, "n_rows": len(sub), "n_true_prompts": sub.prompt_id.nunique(),
-                    "n_clusters": len(np.unique(lab)),
-                    "ari": adjusted_rand_score(sub.prompt_id, lab),
-                    "homogeneity": homogeneity_score(sub.prompt_id, lab),
-                    "completeness": completeness_score(sub.prompt_id, lab)})
+        out.append(
+            {
+                "threshold": t,
+                "n_rows": len(sub),
+                "n_true_prompts": sub.prompt_id.nunique(),
+                "n_clusters": len(np.unique(lab)),
+                "ari": adjusted_rand_score(sub.prompt_id, lab),
+                "homogeneity": homogeneity_score(sub.prompt_id, lab),
+                "completeness": completeness_score(sub.prompt_id, lab),
+            }
+        )
     return pd.DataFrame(out)
 
 
@@ -165,8 +181,13 @@ def assign_prompt_ids(df: pd.DataFrame, cfg: dict, seed: int = 42) -> dict:
     lab = cluster_units(proj.transform_matrix(C), threshold)
     unit2cluster = dict(zip(units, [f"cl_{x:06d}" for x in lab]))
     df.loc[no_pt, "prompt_id"] = sub["native_group"].map(unit2cluster).to_numpy()
-    return {"tune": tune, "threshold": threshold, "n_units": len(units),
-            "n_clusters": int(len(np.unique(lab))), "vectorizer": vec}
+    return {
+        "tune": tune,
+        "threshold": threshold,
+        "n_units": len(units),
+        "n_clusters": len(np.unique(lab)),
+        "vectorizer": vec,
+    }
 
 
 def link_to_official(df: pd.DataFrame, vec: TfidfVectorizer, chunk: int = 50_000) -> None:
@@ -178,11 +199,11 @@ def link_to_official(df: pd.DataFrame, vec: TfidfVectorizer, chunk: int = 50_000
     link = np.empty(len(idx), dtype=object)
     sim = np.zeros(len(idx), dtype=np.float32)
     for s in range(0, len(idx), chunk):
-        X = normalize(vec.transform(df["text"].iloc[idx[s:s + chunk]]))
+        X = normalize(vec.transform(df["text"].iloc[idx[s : s + chunk]]))
         S = (X @ Co.T).toarray()
         j = S.argmax(1)
-        link[s:s + chunk] = opids[j]
-        sim[s:s + chunk] = S[np.arange(len(j)), j]
+        link[s : s + chunk] = opids[j]
+        sim[s : s + chunk] = S[np.arange(len(j)), j]
     df["off_link"] = None
     df["off_sim"] = np.nan
     df.iloc[idx, df.columns.get_loc("off_link")] = link

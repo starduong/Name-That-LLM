@@ -1,4 +1,5 @@
 """Khoảng tin cậy 95% bằng bootstrap theo prompt (1.000 lần) + kiểm định bootstrap ghép cặp."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -24,8 +25,12 @@ def bootstrap_ba(y_true, proba, groups, n_boot: int = 1000, seed: int = 42) -> d
         pick = rng.integers(0, len(members), len(members))
         idx = np.concatenate([members[i] for i in pick])
         vals[b] = balanced_acc_fast(y[idx], pred[idx])
-    return {"ba": balanced_acc_fast(y, pred), "ci_low": float(np.percentile(vals, 2.5)),
-            "ci_high": float(np.percentile(vals, 97.5)), "boot_sd": float(vals.std())}
+    return {
+        "ba": balanced_acc_fast(y, pred),
+        "ci_low": float(np.percentile(vals, 2.5)),
+        "ci_high": float(np.percentile(vals, 97.5)),
+        "boot_sd": float(vals.std()),
+    }
 
 
 def paired_bootstrap(y_true, proba_a, proba_b, groups, n_boot: int = 1000, seed: int = 42) -> dict:
@@ -39,6 +44,9 @@ def paired_bootstrap(y_true, proba_a, proba_b, groups, n_boot: int = 1000, seed:
         pick = rng.integers(0, len(members), len(members))
         idx = np.concatenate([members[i] for i in pick])
         diffs[b] = balanced_acc_fast(y[idx], pa[idx]) - balanced_acc_fast(y[idx], pb[idx])
-    return {"diff": balanced_acc_fast(y, pa) - balanced_acc_fast(y, pb),
-            "ci_low": float(np.percentile(diffs, 2.5)), "ci_high": float(np.percentile(diffs, 97.5)),
-            "p_value": float((diffs <= 0).mean())}
+    return {
+        "diff": balanced_acc_fast(y, pa) - balanced_acc_fast(y, pb),
+        "ci_low": float(np.percentile(diffs, 2.5)),
+        "ci_high": float(np.percentile(diffs, 97.5)),
+        "p_value": float((diffs <= 0).mean()),
+    }

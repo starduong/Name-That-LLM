@@ -2,6 +2,7 @@
 
 Quy ước: EDA chỉ dùng phần DEV của official + pool, KHÔNG nhìn Test-Official.
 """
+
 from __future__ import annotations
 
 import re
@@ -21,6 +22,7 @@ from sklearn.preprocessing import normalize
 
 from src.features.stylometry import FUNCTION_WORDS, split_sentences, stylometric_features
 from src.labels import FAMILY_MAP, FAMILY_MODELS, LABELS
+
 
 # ============================================================== A. Tổng quan
 def counts_model_source(off: pd.DataFrame, pool: pd.DataFrame) -> pd.DataFrame:
@@ -42,8 +44,9 @@ def adversarial_validation(a_text, b_text, seed: int = 42) -> dict:
     """Phân biệt a (official) với b (pool) bằng char TF-IDF + LR. AUC ~0.5 = giống nhau."""
     X_text = list(a_text) + list(b_text)
     y = np.r_[np.ones(len(a_text)), np.zeros(len(b_text))]
-    vec = TfidfVectorizer(analyzer="char", ngram_range=(1, 4), lowercase=False, sublinear_tf=True, min_df=3,
-                          max_features=200_000)
+    vec = TfidfVectorizer(
+        analyzer="char", ngram_range=(1, 4), lowercase=False, sublinear_tf=True, min_df=3, max_features=200_000
+    )
     X = vec.fit_transform(X_text)
     oof = np.zeros(len(y))
     for tr, va in StratifiedKFold(5, shuffle=True, random_state=seed).split(X, y):
@@ -52,8 +55,13 @@ def adversarial_validation(a_text, b_text, seed: int = 42) -> dict:
     clf = LogisticRegression(C=4, max_iter=1000, class_weight="balanced").fit(X, y)
     names = vec.get_feature_names_out()
     order = np.argsort(clf.coef_[0])
-    return {"auc": roc_auc_score(y, oof), "oof": oof, "y": y,
-            "top_official": [names[i] for i in order[::-1][:25]], "top_pool": [names[i] for i in order[:25]]}
+    return {
+        "auc": roc_auc_score(y, oof),
+        "oof": oof,
+        "y": y,
+        "top_official": [names[i] for i in order[::-1][:25]],
+        "top_pool": [names[i] for i in order[:25]],
+    }
 
 
 def ks_by_model(style_a: pd.DataFrame, style_b: pd.DataFrame, labels_a, labels_b, features: list[str]) -> pd.DataFrame:
@@ -71,7 +79,8 @@ def ks_by_model(style_a: pd.DataFrame, style_b: pd.DataFrame, labels_a, labels_b
 
 def reading_samples(df: pd.DataFrame, n: int = 5, seed: int = 42) -> pd.DataFrame:
     return df.groupby(["model", "source"], group_keys=False).apply(
-        lambda g: g.sample(min(n, len(g)), random_state=seed))[["model", "source", "uid", "text"]]
+        lambda g: g.sample(min(n, len(g)), random_state=seed)
+    )[["model", "source", "uid", "text"]]
 
 
 # ============================================================== C. Dấu vân tay văn phong
@@ -98,8 +107,9 @@ def mutual_info_table(style: pd.DataFrame, labels, seed: int = 42) -> pd.DataFra
         m = fam == f
         within += mutual_info_classif(X[m], y[m], random_state=seed) * m.sum()
         total += m.sum()
-    t = pd.DataFrame({"mi_label": mi_label, "mi_family": mi_fam, "mi_within_family": within / total},
-                     index=style.columns)
+    t = pd.DataFrame(
+        {"mi_label": mi_label, "mi_family": mi_fam, "mi_within_family": within / total}, index=style.columns
+    )
     t["separates"] = np.where(t.mi_within_family > t.mi_family * 0.5, "anh em", "hãng")
     return t.sort_values("mi_label", ascending=False)
 
@@ -108,8 +118,9 @@ def mutual_info_table(style: pd.DataFrame, labels, seed: int = 42) -> pd.DataFra
 TOKEN = r"(?u)\b\w[\w']*\b|[^\w\s]"
 
 
-def log_odds_dirichlet(texts, labels, prompt_ids, min_prompts: int = 10, ngram=(1, 2), alpha0: float = 1000.0,
-                       top: int = 20) -> pd.DataFrame:
+def log_odds_dirichlet(
+    texts, labels, prompt_ids, min_prompts: int = 10, ngram=(1, 2), alpha0: float = 1000.0, top: int = 20
+) -> pd.DataFrame:
     """Weighted log-odds với prior Dirichlet (Monroe et al., 2008): mỗi mô hình vs 17 mô hình còn lại.
     Chỉ giữ từ/cụm xuất hiện ở >= min_prompts prompt (loại từ do chủ đề)."""
     cv = CountVectorizer(token_pattern=TOKEN, lowercase=True, ngram_range=ngram, min_df=5)
@@ -132,7 +143,7 @@ def log_odds_dirichlet(texts, labels, prompt_ids, min_prompts: int = 10, ngram=(
         yi = np.asarray(X[mi].sum(0)).ravel().astype(float)
         yj = tot - yi
         ni, nj = yi.sum(), yj.sum()
-        d = (np.log((yi + alpha) / (ni + a0 - yi - alpha)) - np.log((yj + alpha) / (nj + a0 - yj - alpha)))
+        d = np.log((yi + alpha) / (ni + a0 - yi - alpha)) - np.log((yj + alpha) / (nj + a0 - yj - alpha))
         z = d / np.sqrt(1.0 / (yi + alpha) + 1.0 / (yj + alpha))
         for j in np.argsort(-z)[:top]:
             rows.append({"model": m, "term": vocab[j], "z": z[j], "count": int(yi[j])})
@@ -200,7 +211,7 @@ def thirds(text: str) -> tuple[str, str, str]:
     if n < 3:
         w = text.split()
         k = max(len(w) // 3, 1)
-        return " ".join(w[:k]), " ".join(w[k:2 * k]), " ".join(w[2 * k:])
+        return " ".join(w[:k]), " ".join(w[k : 2 * k]), " ".join(w[2 * k :])
     a, b = n // 3, 2 * n // 3
     return " ".join(s[:a]), " ".join(s[a:b]), " ".join(s[b:])
 
@@ -222,8 +233,9 @@ def cv_char_lr(texts, labels, groups, seed: int = 42, C: float = 10.0) -> tuple[
     texts, y, g = np.asarray(texts, dtype=object), np.asarray(labels), np.asarray(groups)
     pred = np.empty(len(y), dtype=object)
     for tr, va in StratifiedGroupKFold(5, shuffle=True, random_state=seed).split(texts, y, g):
-        vec = TfidfVectorizer(analyzer="char", ngram_range=(1, 5), lowercase=False, sublinear_tf=True, min_df=2,
-                              max_features=300_000)
+        vec = TfidfVectorizer(
+            analyzer="char", ngram_range=(1, 5), lowercase=False, sublinear_tf=True, min_df=2, max_features=300_000
+        )
         clf = LogisticRegression(C=C, max_iter=300, class_weight="balanced")
         clf.fit(vec.fit_transform(texts[tr]), y[tr])
         pred[va] = clf.predict(vec.transform(texts[va]))
@@ -249,8 +261,9 @@ def centroid_distance(X, labels, metric: str = "cosine") -> pd.DataFrame:
 
 
 def char_tfidf_matrix(texts):
-    vec = TfidfVectorizer(analyzer="char", ngram_range=(1, 4), lowercase=False, sublinear_tf=True, min_df=3,
-                          max_features=200_000)
+    vec = TfidfVectorizer(
+        analyzer="char", ngram_range=(1, 4), lowercase=False, sublinear_tf=True, min_df=3, max_features=200_000
+    )
     return normalize(vec.fit_transform(texts))
 
 
@@ -301,15 +314,17 @@ def learning_curve(df: pd.DataFrame, sizes=(20, 50, 100, 150), seed: int = 42) -
         preds = np.empty(len(df), dtype=object)
         for tr, va in StratifiedGroupKFold(5, shuffle=True, random_state=seed).split(df, y, df.prompt_id):
             trd = df.iloc[tr]
-            trd = trd.groupby("model", group_keys=False).apply(lambda g: g.sample(min(n, len(g)), random_state=seed))
-            vec = TfidfVectorizer(analyzer="char", ngram_range=(1, 5), lowercase=False, sublinear_tf=True, min_df=2,
-                                  max_features=300_000)
+            trd = trd.groupby("model", group_keys=False).apply(
+                lambda g, n=n: g.sample(min(n, len(g)), random_state=seed)
+            )
+            vec = TfidfVectorizer(
+                analyzer="char", ngram_range=(1, 5), lowercase=False, sublinear_tf=True, min_df=2, max_features=300_000
+            )
             clf = LogisticRegression(C=10, max_iter=300, class_weight="balanced")
             clf.fit(vec.fit_transform(trd.text), trd.model)
             preds[va] = clf.predict(vec.transform(df.text.iloc[va]))
         actual = int(min(n, df.groupby("model").size().min() * 0.8))
-        rows.append({"n_per_class": n, "n_per_class_actual": actual,
-                     "balanced_acc": balanced_accuracy_score(y, preds)})
+        rows.append({"n_per_class": n, "n_per_class_actual": actual, "balanced_acc": balanced_accuracy_score(y, preds)})
     return pd.DataFrame(rows)
 
 
@@ -323,6 +338,11 @@ def ba_by_length(df: pd.DataFrame, pred) -> pd.DataFrame:
     rows = []
     for k, idx in df.groupby(b, observed=True).groups.items():
         m = df.index.get_indexer(idx)
-        rows.append({"length_bin": str(k), "n": len(m),
-                     "balanced_acc": balanced_accuracy_score(df.model.iloc[m], np.asarray(pred)[m])})
+        rows.append(
+            {
+                "length_bin": str(k),
+                "n": len(m),
+                "balanced_acc": balanced_accuracy_score(df.model.iloc[m], np.asarray(pred)[m]),
+            }
+        )
     return pd.DataFrame(rows)

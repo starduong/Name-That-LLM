@@ -1,4 +1,5 @@
 """18 nhãn cố định, ánh xạ mô hình -> hãng, và bảng alias để chuẩn hoá tên lạ."""
+
 from __future__ import annotations
 
 import re
@@ -76,7 +77,3 @@ def normalize_label(name) -> str | None:
         if m.replace(".", "-") == k2:
             return m
     return None
-
-
-def family_of(labels) -> np.ndarray:
-    return np.array([FAMILY_MAP[m] for m in labels])

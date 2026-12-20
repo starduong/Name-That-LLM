@@ -3,6 +3,7 @@
 `run_eval(final=False)`: mọi thứ trên OOF (CV-Official) và Test-OOD.
 `run_eval(final=True)` : MỞ Test-Official (một lần). Ghi dấu thời gian vào artifacts/TEST_UNLOCKED.
 """
+
 from __future__ import annotations
 
 import time
@@ -11,28 +12,39 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import seaborn as sns  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
 
-from src.config import ARTIFACTS, FIGURES, REPORTS  # noqa: E402
-from src.eval.bootstrap import bootstrap_ba, paired_bootstrap  # noqa: E402
-from src.eval.calibration import apply_temperature, fit_temperature  # noqa: E402
-from src.eval.group_mode import hungarian_proba  # noqa: E402
-from src.eval.metrics import (confusion_df, evaluate, expected_calibration_error, per_class_recall,  # noqa: E402
-                              reliability_curve)
-from src.eval.robustness import paraphrase_subset, paraphrase_table, robustness_table  # noqa: E402
-from src.labels import FAMILY_MAP, FAMILY_MODELS, LABELS_ARR  # noqa: E402
-from src.models.base import BaseModel  # noqa: E402
-from src.models.ensemble import combine  # noqa: E402
-from src.utils.io import has_pred, load_dev_test_ood_pool, load_json, load_pred  # noqa: E402
+from src.config import ARTIFACTS, FIGURES, REPORTS
+from src.eval.bootstrap import bootstrap_ba, paired_bootstrap
+from src.eval.calibration import apply_temperature, fit_temperature
+from src.eval.group_mode import hungarian_proba
+from src.eval.metrics import confusion_df, evaluate, expected_calibration_error, per_class_recall, reliability_curve
+from src.eval.robustness import paraphrase_subset, paraphrase_table, robustness_table
+from src.labels import FAMILY_MAP, FAMILY_MODELS, LABELS_ARR
+from src.models.base import BaseModel
+from src.models.ensemble import combine
+from src.utils.io import has_pred, load_dev_test_ood_pool, load_json, load_pred
 
 LOCK = ARTIFACTS / "TEST_UNLOCKED"
 TIER_ORDER = ["T0", "T1", "T2a", "T2b", "T2c", "T3", "T4", "T5", "T6", "T7", "T8"]
-ROBUST_MODELS = ["style_lgbm", "char_lr", "char_lr_pool", "word_svc_pool", "nbsvm_pool", "hierarchical",
-                 "embed_mpnet", "embed_e5", "embed_qwen3", "deberta_base", "deberta_large", "lora_qwen_kaggle",
-                 "lora_qwen"]
+ROBUST_MODELS = [
+    "style_lgbm",
+    "char_lr",
+    "char_lr_pool",
+    "word_svc_pool",
+    "nbsvm_pool",
+    "hierarchical",
+    "embed_mpnet",
+    "embed_e5",
+    "embed_qwen3",
+    "deberta_base",
+    "deberta_large",
+    "lora_qwen_kaggle",
+    "lora_qwen",
+]
 
 sns.set_theme(style="whitegrid", font_scale=0.9)
 
@@ -99,22 +111,29 @@ def fmt_ci(v, lo, hi):
 
 # ----------------------------------------------------------------------------- 6.1 bảng chính
 def main_table(res: pd.DataFrame) -> pd.DataFrame:
-    t = pd.DataFrame({
-        "Mô hình": res.tier.fillna("") + " " + res.run_id,
-        "CV BA (± sd)": [f"{a:.3f} ± {b:.3f}" if b == b else f"{a:.3f}" for a, b in zip(res.cv_ba_mean, res.cv_ba_std)],
-        "OOF BA [95% CI]": [fmt_ci(a, b, c) for a, b, c in zip(res.oof_ba, res.oof_ba_ci_low, res.oof_ba_ci_high)],
-        "Test-Official BA [95% CI]": [fmt_ci(a, b, c) for a, b, c in
-                                      zip(res.get("test_ba", np.nan), res.get("test_ba_ci_low", np.nan),
-                                          res.get("test_ba_ci_high", np.nan))],
-        "Test-OOD BA": res.ood_ba.map(lambda x: "" if pd.isna(x) else f"{x:.3f}"),
-        "Family acc": res.family_acc.map("{:.3f}".format),
-        "Within-family acc": res.within_family_acc.map("{:.3f}".format),
-        "Log loss": res.log_loss.map("{:.3f}".format),
-        "Train (s)": res.train_time_s.map(lambda x: "–" if pd.isna(x) else f"{x:,.0f}"),
-        "Infer/1k (s)": res.infer_time_per_1k_s.map(lambda x: "–" if pd.isna(x) else f"{x:.2f}"),
-        "RAM đỉnh (GB)": res.peak_mem_gb.map(lambda x: "–" if pd.isna(x) else f"{x:.1f}"),
-        "Tham số": res.n_params.map(lambda x: "–" if pd.isna(x) else f"{x:,.0f}"),
-    })
+    t = pd.DataFrame(
+        {
+            "Mô hình": res.tier.fillna("") + " " + res.run_id,
+            "CV BA (± sd)": [
+                f"{a:.3f} ± {b:.3f}" if b == b else f"{a:.3f}" for a, b in zip(res.cv_ba_mean, res.cv_ba_std)
+            ],
+            "OOF BA [95% CI]": [fmt_ci(a, b, c) for a, b, c in zip(res.oof_ba, res.oof_ba_ci_low, res.oof_ba_ci_high)],
+            "Test-Official BA [95% CI]": [
+                fmt_ci(a, b, c)
+                for a, b, c in zip(
+                    res.get("test_ba", np.nan), res.get("test_ba_ci_low", np.nan), res.get("test_ba_ci_high", np.nan)
+                )
+            ],
+            "Test-OOD BA": res.ood_ba.map(lambda x: "" if pd.isna(x) else f"{x:.3f}"),
+            "Family acc": res.family_acc.map("{:.3f}".format),
+            "Within-family acc": res.within_family_acc.map("{:.3f}".format),
+            "Log loss": res.log_loss.map("{:.3f}".format),
+            "Train (s)": res.train_time_s.map(lambda x: "–" if pd.isna(x) else f"{x:,.0f}"),
+            "Infer/1k (s)": res.infer_time_per_1k_s.map(lambda x: "–" if pd.isna(x) else f"{x:.2f}"),
+            "RAM đỉnh (GB)": res.peak_mem_gb.map(lambda x: "–" if pd.isna(x) else f"{x:.1f}"),
+            "Tham số": res.n_params.map(lambda x: "–" if pd.isna(x) else f"{x:,.0f}"),
+        }
+    )
     return t
 
 
@@ -137,8 +156,14 @@ def pareto_plot(res: pd.DataFrame, path: Path) -> pd.DataFrame:
         ax.annotate(x.run_id, (x.infer_time_per_1k_s, x.oof_ba), fontsize=7, xytext=(4, 3), textcoords="offset points")
     pf = r[r.pareto]
     ax.step(pf.infer_time_per_1k_s, pf.oof_ba, where="post", color="C3", alpha=0.5)
-    ax.errorbar(r.infer_time_per_1k_s, r.oof_ba, yerr=[r.oof_ba - r.oof_ba_ci_low, r.oof_ba_ci_high - r.oof_ba],
-                fmt="none", ecolor="grey", alpha=0.5)
+    ax.errorbar(
+        r.infer_time_per_1k_s,
+        r.oof_ba,
+        yerr=[r.oof_ba - r.oof_ba_ci_low, r.oof_ba_ci_high - r.oof_ba],
+        fmt="none",
+        ecolor="grey",
+        alpha=0.5,
+    )
     ax.set_xscale("log")
     ax.set_xlabel("Thời gian suy luận / 1.000 đoạn (s, log)")
     ax.set_ylabel("OOF balanced accuracy")
@@ -167,8 +192,17 @@ def paired_vs_best(dev, res, kind="oof", y=None, groups=None, uids=None) -> pd.D
 # ----------------------------------------------------------------------------- 6.2 phân tích lỗi
 def confusion_plot(cm: pd.DataFrame, path: Path, title: str) -> None:
     fig, ax = plt.subplots(figsize=(10, 8.5))
-    sns.heatmap(cm, cmap="Blues", vmin=0, vmax=max(0.5, cm.to_numpy().max()), annot=(cm * 100).round().astype(int),
-                fmt="d", annot_kws={"size": 6}, cbar_kws={"label": "tỉ lệ theo hàng"}, ax=ax)
+    sns.heatmap(
+        cm,
+        cmap="Blues",
+        vmin=0,
+        vmax=max(0.5, cm.to_numpy().max()),
+        annot=(cm * 100).round().astype(int),
+        fmt="d",
+        annot_kws={"size": 6},
+        cbar_kws={"label": "tỉ lệ theo hàng"},
+        ax=ax,
+    )
     pos = np.cumsum([len(v) for v in FAMILY_MODELS.values()])[:-1]
     for p in pos:
         ax.axhline(p, color="k", lw=1)
@@ -184,8 +218,14 @@ def confusion_plot(cm: pd.DataFrame, path: Path, title: str) -> None:
 def top_confusions(cm: pd.DataFrame, k: int = 15) -> pd.DataFrame:
     s = cm.stack()
     s = s[[a != b for a, b in s.index]].sort_values(ascending=False).head(k)
-    return pd.DataFrame({"thật": [a for a, _ in s.index], "dự đoán": [b for _, b in s.index], "tỉ lệ": s.values,
-                         "cùng hãng": [FAMILY_MAP[a] == FAMILY_MAP[b] for a, b in s.index]})
+    return pd.DataFrame(
+        {
+            "thật": [a for a, _ in s.index],
+            "dự đoán": [b for _, b in s.index],
+            "tỉ lệ": s.values,
+            "cùng hãng": [FAMILY_MAP[a] == FAMILY_MAP[b] for a, b in s.index],
+        }
+    )
 
 
 def confident_errors(df: pd.DataFrame, proba: np.ndarray, thr: float = 0.8, k: int = 30) -> pd.DataFrame:
@@ -217,18 +257,28 @@ def calibration_report(dev, proba_oof, name: str, path: Path, test=None, proba_t
         T = fit_temperature(proba_oof[~m], dev.model[~m])
         cal[m] = apply_temperature(proba_oof[m], T)
     T_all = fit_temperature(proba_oof, dev.model)
-    out = {"model": name, "T": T_all,
-           "ece_oof_before": expected_calibration_error(dev.model, proba_oof),
-           "ece_oof_after": expected_calibration_error(dev.model, cal),
-           "logloss_oof_before": evaluate(dev.model, proba_oof)["log_loss"],
-           "logloss_oof_after": evaluate(dev.model, cal)["log_loss"]}
-    curves = [("OOF trước", reliability_curve(dev.model, proba_oof)), ("OOF sau T-scaling", reliability_curve(dev.model, cal))]
+    out = {
+        "model": name,
+        "T": T_all,
+        "ece_oof_before": expected_calibration_error(dev.model, proba_oof),
+        "ece_oof_after": expected_calibration_error(dev.model, cal),
+        "logloss_oof_before": evaluate(dev.model, proba_oof)["log_loss"],
+        "logloss_oof_after": evaluate(dev.model, cal)["log_loss"],
+    }
+    curves = [
+        ("OOF trước", reliability_curve(dev.model, proba_oof)),
+        ("OOF sau T-scaling", reliability_curve(dev.model, cal)),
+    ]
     if test is not None:
         pt = apply_temperature(proba_test, T_all)
-        out.update(ece_test_before=expected_calibration_error(test.model, proba_test),
-                   ece_test_after=expected_calibration_error(test.model, pt))
-        curves += [("Test trước", reliability_curve(test.model, proba_test)),
-                   ("Test sau T-scaling", reliability_curve(test.model, pt))]
+        out.update(
+            ece_test_before=expected_calibration_error(test.model, proba_test),
+            ece_test_after=expected_calibration_error(test.model, pt),
+        )
+        curves += [
+            ("Test trước", reliability_curve(test.model, proba_test)),
+            ("Test sau T-scaling", reliability_curve(test.model, pt)),
+        ]
     fig, ax = plt.subplots(figsize=(5.5, 5))
     ax.plot([0, 1], [0, 1], "k--", lw=1)
     for lab, c in curves:
@@ -288,9 +338,16 @@ def run_eval(final: bool = False, paraphrase: bool = True, robust_per_class: int
     cal_rows = []
     for n in dict.fromkeys([best_single, best]):
         if has_pred("oof", n):
-            cal_rows.append(calibration_report(dev, aligned("oof", n, dev.uid), n, FIGURES / f"eval_reliability_{n}.png",
-                                               test if final else None,
-                                               aligned("test", n, test.uid) if final else None))
+            cal_rows.append(
+                calibration_report(
+                    dev,
+                    aligned("oof", n, dev.uid),
+                    n,
+                    FIGURES / f"eval_reliability_{n}.png",
+                    test if final else None,
+                    aligned("test", n, test.uid) if final else None,
+                )
+            )
     cal = pd.DataFrame(cal_rows)
     cal[[c for c in cal.columns if "test" not in c]].to_csv(out_dir / "calibration.csv", index=False)  # chỉ OOF
     if final:
@@ -316,8 +373,10 @@ def run_eval(final: bool = False, paraphrase: bool = True, robust_per_class: int
 def final_test(dev, test, res, models, out_dir, paraphrase=True) -> dict:
     """Mở Test-Official — chỉ một lần ở cuối dự án."""
     if LOCK.exists():
-        print(f"[eval --final] Test-Official đã được mở lúc {LOCK.read_text().strip()} — tính lại cùng số liệu, "
-              "KHÔNG dùng kết quả này để chỉnh mô hình.")
+        print(
+            f"[eval --final] Test-Official đã được mở lúc {LOCK.read_text().strip()} — tính lại cùng số liệu, "
+            "KHÔNG dùng kết quả này để chỉnh mô hình."
+        )
     else:
         LOCK.write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
         print("[eval --final] MỞ Test-Official lần đầu.")
@@ -332,14 +391,17 @@ def final_test(dev, test, res, models, out_dir, paraphrase=True) -> dict:
         ci = bootstrap_ba(test.model.to_numpy(), p, groups)
         r.loc[i, ["test_ba", "test_ba_ci_low", "test_ba_ci_high"]] = [m["balanced_acc"], ci["ci_low"], ci["ci_high"]]
         g = evaluate(test.model, hungarian_proba(p, groups))
-        rows.append({"model": n, **{f"test_{k}": v for k, v in m.items()}, "test_ba_group_hungarian": g["balanced_acc"]})
+        rows.append(
+            {"model": n, **{f"test_{k}": v for k, v in m.items()}, "test_ba_group_hungarian": g["balanced_acc"]}
+        )
     r.to_csv(ARTIFACTS / "results.csv", index=False)
     pd.DataFrame(rows).to_csv(out_dir / "test_metrics.csv", index=False)
     res = results()
     (out_dir / "results_table.md").write_text(to_md(main_table(res)), encoding="utf-8")
     best = best_model(res)
     paired_vs_best(dev, res, "test", test.model.to_numpy(), groups, test.uid).to_csv(
-        out_dir / "paired_bootstrap_test.csv", index=False)
+        out_dir / "paired_bootstrap_test.csv", index=False
+    )
     p = aligned("test", best, test.uid)
     cm = confusion_df(test.model, p)
     confusion_plot(cm, FIGURES / "eval_confusion_test.png", f"Ma trận nhầm lẫn Test-Official — {best}")

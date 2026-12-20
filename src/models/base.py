@@ -1,4 +1,5 @@
 """Giao diện chung cho mọi mô hình."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -97,4 +98,4 @@ def softmax(z: np.ndarray, axis: int = 1) -> np.ndarray:
     return e / e.sum(axis=axis, keepdims=True)
 
 
-__all__ = ["BaseModel", "SkipModel", "softmax", "LABELS"]
+__all__ = ["LABELS", "BaseModel", "SkipModel", "softmax"]

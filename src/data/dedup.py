@@ -5,6 +5,7 @@ dạng (a*x+b) mod (2^31-1)), nhanh hơn nhiều so với tạo từng đối t�
 cho ~500k đoạn. Ngưỡng LSH với 8 band x 8 hàng ≈ (1/8)^(1/8) ≈ 0.77, sau đó xác nhận
 bằng Jaccard ước lượng >= 0.8.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -70,14 +71,14 @@ def _signatures_chunk(args) -> np.ndarray:
         if len(w) < k:
             sh = [" ".join(w)]
         else:
-            sh = [" ".join(w[j:j + k]) for j in range(len(w) - k + 1)]
+            sh = [" ".join(w[j : j + k]) for j in range(len(w) - k + 1)]
         x = np.fromiter((zlib.crc32(s.encode()) & 0x7FFFFFFF for s in set(sh)), dtype=np.uint64)
         out[i] = ((a[:, None] * x[None, :] + b[:, None]) % _MERSENNE).min(axis=1)
     return out
 
 
 def minhash_signatures(texts: list[str], k: int = 5, num_perm: int = 64, n_jobs: int = 8) -> np.ndarray:
-    chunks = [texts[i:i + 5000] for i in range(0, len(texts), 5000)]
+    chunks = [texts[i : i + 5000] for i in range(0, len(texts), 5000)]
     if n_jobs <= 1 or len(chunks) == 1:
         parts = [_signatures_chunk((c, k, num_perm)) for c in chunks]
     else:
@@ -88,11 +89,11 @@ def minhash_signatures(texts: list[str], k: int = 5, num_perm: int = 64, n_jobs:
 
 def lsh_pairs(sig: np.ndarray, bands: int, jaccard: float, max_bucket_pairs: int = 50) -> list[tuple[int, int]]:
     """Cặp ứng viên từ LSH, đã xác nhận bằng Jaccard ước lượng."""
-    n, p = sig.shape
+    _, p = sig.shape
     r = p // bands
     pairs = set()
     for bi in range(bands):
-        band = np.ascontiguousarray(sig[:, bi * r:(bi + 1) * r])
+        band = np.ascontiguousarray(sig[:, bi * r : (bi + 1) * r])
         keys = pd.util.hash_pandas_object(pd.DataFrame(band), index=False).to_numpy()
         order = np.argsort(keys, kind="stable")
         ks = keys[order]
@@ -173,14 +174,20 @@ def dedup(df: pd.DataFrame, cfg: dict, n_jobs: int = 8) -> dict:
     mask[conflict_rows] = True
     stats["label_conflict_rows"] = mark_drop(df, mask, "label_conflict")
     stats["label_conflict_clusters"] = int(conflict["dup_cluster"].nunique())
-    conflict_tbl = (conflict.groupby("dup_cluster")
-                    .agg(n=("row", "size"), models=("model", lambda s: ", ".join(sorted(set(s)))),
-                         sources=("source", lambda s: ", ".join(sorted(set(s)))))
-                    .sort_values("n", ascending=False).reset_index())
+    conflict_tbl = (
+        conflict.groupby("dup_cluster")
+        .agg(
+            n=("row", "size"),
+            models=("model", lambda s: ", ".join(sorted(set(s)))),
+            sources=("source", lambda s: ", ".join(sorted(set(s)))),
+        )
+        .sort_values("n", ascending=False)
+        .reset_index()
+    )
 
     # 2) Cụm cùng nhãn: giữ 1 dòng tốt nhất (official -> có prompt -> theo nguồn)
     same = multi[(n_lab == 1)].copy()
-    same["prio"] = (same.source.map(SOURCE_PRIORITY).fillna(9) * 2 + same.prompt_text.isna().astype(int))
+    same["prio"] = same.source.map(SOURCE_PRIORITY).fillna(9) * 2 + same.prompt_text.isna().astype(int)
     same = same.sort_values(["dup_cluster", "prio", "row"])
     is_first = ~same.duplicated("dup_cluster")
     keep_official = same.source == "official"

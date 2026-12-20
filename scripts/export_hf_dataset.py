@@ -11,6 +11,7 @@ README.md (dataset card) viết tay, dùng số liệu trong metadata/stats.json
 Giấy phép: mỗi dòng mang `license` của nguồn gốc. Dòng có giấy phép không rõ / không thuộc nhóm giấy phép
 mở cho phép phân phối lại (chủ yếu ở Response Corpus) bị loại khỏi bản phát hành.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,13 +27,14 @@ import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.labels import FAMILY_MODELS, LABEL2ID, LABELS  # noqa: E402
+from src.labels import FAMILY_MODELS, LABEL2ID, LABELS
 
 PROC = ROOT / "data" / "processed"
 RAW = ROOT / "data" / "raw"
 DEFAULT_PROV = [
     RAW / "corpus" / "external_cell_provenance.parquet",
-    Path.home() / ".cache/kagglehub/datasets/olegzholobov/name-that-llm-response-corpus/versions/1"
+    Path.home()
+    / ".cache/kagglehub/datasets/olegzholobov/name-that-llm-response-corpus/versions/1"
     / "external_cell_provenance.parquet",
 ]
 ALLOWED = {"cc0-1.0", "cc-by-4.0", "cc-by-sa-4.0", "apache-2.0", "mit"}
@@ -68,20 +70,27 @@ def norm_license(s) -> str:
 
 
 def corpus_licenses(prov_path: Path) -> pd.DataFrame:
-    pv = pd.read_parquet(prov_path, columns=["cell_id_short", "source", "license", "license_unknown",
-                                             "output_terms_review", "source_url"])
+    pv = pd.read_parquet(
+        prov_path,
+        columns=["cell_id_short", "source", "license", "license_unknown", "output_terms_review", "source_url"],
+    )
     pv = pv[pv.cell_id_short.notna()].drop_duplicates("cell_id_short")
-    cm = pd.read_parquet(RAW / "corpus" / "external_cell_metadata.parquet",
-                         columns=["view", "id", "model", "cell_id"])
+    cm = pd.read_parquet(RAW / "corpus" / "external_cell_metadata.parquet", columns=["view", "id", "model", "cell_id"])
     cm = cm[cm.view == "short"]
     cm["uid"] = "corpus_" + cm["id"].str.replace("short:", "", regex=False) + "_" + cm["model"]
     m = cm.merge(pv, left_on="cell_id", right_on="cell_id_short", how="left")
     lic = m["license"].map(norm_license)
     lic = lic.where(~m["license_unknown"].fillna(True).astype(bool), "unknown")
-    return pd.DataFrame({
-        "uid": m["uid"], "sub_source": m["source"], "license": lic, "license_note": m["license"],
-        "source_url": m["source_url"], "output_terms_review": m["output_terms_review"].fillna(True).astype(bool),
-    })
+    return pd.DataFrame(
+        {
+            "uid": m["uid"],
+            "sub_source": m["source"],
+            "license": lic,
+            "license_note": m["license"],
+            "source_url": m["source_url"],
+            "output_terms_review": m["output_terms_review"].fillna(True).astype(bool),
+        }
+    )
 
 
 def attach_licenses(df: pd.DataFrame, prov_path: Path) -> pd.DataFrame:
@@ -94,8 +103,9 @@ def attach_licenses(df: pd.DataFrame, prov_path: Path) -> pd.DataFrame:
     # Open Pool + official_proxy (cùng gốc Open Pool): giấy phép từng dòng có sẵn.
     # Open Pool v23 dùng lại id số ("0", "1", ...) cho hai nguồn kirderf -> id không duy nhất.
     # Khoá (id, thứ tự xuất hiện): loader giữ nguyên thứ tự dòng gốc; kiểm tra lại bằng text.
-    op = pd.read_parquet(RAW / "open_pool" / "ntl_open_pool.parquet",
-                         columns=["id", "text", "source_dataset", "source_license"])
+    op = pd.read_parquet(
+        RAW / "open_pool" / "ntl_open_pool.parquet", columns=["id", "text", "source_dataset", "source_license"]
+    )
     op["k"] = op.groupby("id").cumcount()
     op = op.set_index(["id", "k"])
     is_op = df.source.isin(["open_pool", "official"])
@@ -143,9 +153,26 @@ def write_shards(df: pd.DataFrame, out_dir: Path, name: str, rows_per_shard: int
     return files
 
 
-DEFAULT_COLS = ["uid", "text", "model", "label", "family", "prompt_id", "prompt_text", "source", "sub_source",
-                "upstream_dataset", "license", "n_words", "n_chars", "fold", "pool_rank", "pool_w", "off_link",
-                "off_sim"]
+DEFAULT_COLS = [
+    "uid",
+    "text",
+    "model",
+    "label",
+    "family",
+    "prompt_id",
+    "prompt_text",
+    "source",
+    "sub_source",
+    "upstream_dataset",
+    "license",
+    "n_words",
+    "n_chars",
+    "fold",
+    "pool_rank",
+    "pool_w",
+    "off_link",
+    "off_sim",
+]
 
 
 def main() -> None:
@@ -155,8 +182,9 @@ def main() -> None:
     args = ap.parse_args()
     out = Path(args.out)
 
-    prov = Path(args.corpus_provenance) if args.corpus_provenance else next(
-        (p for p in DEFAULT_PROV if p.exists()), None)
+    prov = (
+        Path(args.corpus_provenance) if args.corpus_provenance else next((p for p in DEFAULT_PROV if p.exists()), None)
+    )
     if prov is None:
         raise SystemExit("Cần external_cell_provenance.parquet của Response Corpus (--corpus-provenance).")
 
@@ -182,8 +210,14 @@ def main() -> None:
 
     # lọc giấy phép
     ok = df["license"].isin(ALLOWED)
-    removed = (df[~ok].assign(hf_split=lambda d: d.hf_split.fillna("-"))
-               .groupby(["source", "hf_split", "license"]).size().rename("rows").reset_index())
+    removed = (
+        df[~ok]
+        .assign(hf_split=lambda d: d.hf_split.fillna("-"))
+        .groupby(["source", "hf_split", "license"])
+        .size()
+        .rename("rows")
+        .reset_index()
+    )
     before = df.hf_split.value_counts()
     df = df[ok].copy()
 
@@ -202,20 +236,55 @@ def main() -> None:
         part = clean.loc[clean.hf_split == sp, DEFAULT_COLS].sort_values(["prompt_id", "model", "uid"])
         files[sp] = write_shards(part, out / "default", sp, rows)
 
-    all_cols = ["uid", "text", "model", "label", "family", "prompt_id", "prompt_text", "source", "sub_source",
-                "upstream_dataset", "license", "license_note", "source_url", "output_terms_review", "n_words",
-                "n_chars", "keep", "drop_reason", "split", "hf_split", "fold", "pool_rank", "pool_w", "off_link",
-                "off_sim", "max_cos_official", "dup_cluster", "native_group", "is_proxy", "h_exact", "h_norm"]
+    all_cols = [
+        "uid",
+        "text",
+        "model",
+        "label",
+        "family",
+        "prompt_id",
+        "prompt_text",
+        "source",
+        "sub_source",
+        "upstream_dataset",
+        "license",
+        "license_note",
+        "source_url",
+        "output_terms_review",
+        "n_words",
+        "n_chars",
+        "keep",
+        "drop_reason",
+        "split",
+        "hf_split",
+        "fold",
+        "pool_rank",
+        "pool_w",
+        "off_link",
+        "off_sim",
+        "max_cos_official",
+        "dup_cluster",
+        "native_group",
+        "is_proxy",
+        "h_exact",
+        "h_norm",
+    ]
     files["all"] = write_shards(df[all_cols], out / "all", "all", 150_000)
 
     # ---------------------------------------------------------------- metadata
     md = out / "metadata"
     md.mkdir(exist_ok=True)
-    src = (df.groupby(["source", "upstream_dataset", "sub_source", "license"], dropna=False)
-           .agg(rows_all=("uid", "size"), rows_default=("hf_split", lambda s: int(s.notna().sum())))
-           .reset_index().sort_values("rows_all", ascending=False))
-    src["url"] = np.where(src.source.isin(["open_pool", "official", "instyle"]),
-                          "https://www.kaggle.com/datasets/" + src.sub_source.astype(str), None)
+    src = (
+        df.groupby(["source", "upstream_dataset", "sub_source", "license"], dropna=False)
+        .agg(rows_all=("uid", "size"), rows_default=("hf_split", lambda s: int(s.notna().sum())))
+        .reset_index()
+        .sort_values("rows_all", ascending=False)
+    )
+    src["url"] = np.where(
+        src.source.isin(["open_pool", "official", "instyle"]),
+        "https://www.kaggle.com/datasets/" + src.sub_source.astype(str),
+        None,
+    )
     co_url = df[df.source == "corpus"].groupby("sub_source").source_url.first()
     src.loc[src.source == "corpus", "url"] = src.loc[src.source == "corpus", "sub_source"].map(co_url)
     src.to_csv(md / "sources.csv", index=False)
@@ -226,20 +295,26 @@ def main() -> None:
     for f in ("grouping_threshold_tuning.csv", "label_conflict_clusters.csv"):
         shutil.copy(ROOT / "reports" / f, md / f)
     shutil.copy(ROOT / "configs" / "data.yaml", md / "data_config.yaml")
-    (md / "labels.json").write_text(json.dumps(
-        {"labels": LABELS, "label2id": LABEL2ID, "families": FAMILY_MODELS}, indent=2), encoding="utf-8")
+    (md / "labels.json").write_text(
+        json.dumps({"labels": LABELS, "label2id": LABEL2ID, "families": FAMILY_MODELS}, indent=2), encoding="utf-8"
+    )
 
     stats = {
         "splits": {sp: int((clean.hf_split == sp).sum()) for sp in ("train", "dev", "test", "ood")},
         "splits_before_license_filter": {k: int(v) for k, v in before.items()},
-        "all_rows": int(len(df)), "all_rows_keep": int(df.keep.sum()),
+        "all_rows": len(df),
+        "all_rows_keep": int(df.keep.sum()),
         "removed_by_license": int((~ok).sum()),
-        "prompts": {sp: int(clean.loc[clean.hf_split == sp, "prompt_id"].nunique())
-                    for sp in ("train", "dev", "test", "ood")},
-        "per_model": clean.pivot_table(index="model", columns="hf_split", values="uid", aggfunc="size",
-                                       fill_value=0).reindex(LABELS).astype(int).to_dict(orient="index"),
-        "per_source": clean.pivot_table(index="source", columns="hf_split", values="uid", aggfunc="size",
-                                        fill_value=0).astype(int).to_dict(orient="index"),
+        "prompts": {
+            sp: int(clean.loc[clean.hf_split == sp, "prompt_id"].nunique()) for sp in ("train", "dev", "test", "ood")
+        },
+        "per_model": clean.pivot_table(index="model", columns="hf_split", values="uid", aggfunc="size", fill_value=0)
+        .reindex(LABELS)
+        .astype(int)
+        .to_dict(orient="index"),
+        "per_source": clean.pivot_table(index="source", columns="hf_split", values="uid", aggfunc="size", fill_value=0)
+        .astype(int)
+        .to_dict(orient="index"),
         "per_license": clean.license.value_counts().astype(int).to_dict(),
         "train_pool_rank_lt_5000": int(((clean.hf_split == "train") & (clean.pool_rank < 5000)).sum()),
         "n_words": clean.n_words.describe().round(1).to_dict(),

@@ -4,6 +4,7 @@ và Test-OOD -> ghi một dòng vào artifacts/results.csv.
 Test-Official chỉ được DỰ ĐOÁN và lưu ở đây; nhãn của nó chỉ được đọc trong
 `python -m src.cli eval --final` (mở một lần ở cuối dự án).
 """
+
 from __future__ import annotations
 
 import time
@@ -21,10 +22,31 @@ from src.utils.seed import seed_everything
 from src.utils.timer import peak_mem_gb
 from src.utils.tracking import log_run
 
-RESULT_COLS = ["run_id", "model", "tier", "config_hash", "cv_ba_mean", "cv_ba_std", "oof_ba", "oof_ba_ci_low",
-               "oof_ba_ci_high", "test_ba", "test_ba_ci_low", "test_ba_ci_high", "ood_ba", "family_acc",
-               "within_family_acc", "macro_f1", "top3_acc", "log_loss", "ece", "train_time_s",
-               "infer_time_per_1k_s", "peak_mem_gb", "n_params"]
+RESULT_COLS = [
+    "run_id",
+    "model",
+    "tier",
+    "config_hash",
+    "cv_ba_mean",
+    "cv_ba_std",
+    "oof_ba",
+    "oof_ba_ci_low",
+    "oof_ba_ci_high",
+    "test_ba",
+    "test_ba_ci_low",
+    "test_ba_ci_high",
+    "ood_ba",
+    "family_acc",
+    "within_family_acc",
+    "macro_f1",
+    "top3_acc",
+    "log_loss",
+    "ece",
+    "train_time_s",
+    "infer_time_per_1k_s",
+    "peak_mem_gb",
+    "n_params",
+]
 
 
 def _free_gpu():
@@ -78,7 +100,7 @@ class FileLock:
                 return self
             except FileExistsError:
                 if time.time() - t0 > self.timeout:
-                    raise TimeoutError(self.path)
+                    raise TimeoutError(self.path) from None
                 time.sleep(0.2)
 
     def __exit__(self, *a):
@@ -102,8 +124,15 @@ def _upsert_result(row: dict) -> None:
     df.to_csv(path, index=False)
 
 
-def run_cv(name: str, cfg: dict | None = None, force: bool = False, data=None, save: bool = True,
-           run_full: bool = True, verbose: bool = True) -> dict | None:
+def run_cv(
+    name: str,
+    cfg: dict | None = None,
+    force: bool = False,
+    data=None,
+    save: bool = True,
+    run_full: bool = True,
+    verbose: bool = True,
+) -> dict | None:
     """Chạy CV + fit toàn phần. Trả về dict gồm oof (n_dev,18), metrics..."""
     cfg = cfg or model_config(name)
     seed_everything(cfg.get("seed", 42))
@@ -142,8 +171,10 @@ def run_cv(name: str, cfg: dict | None = None, force: bool = False, data=None, s
             fm.update(fold=int(k), n_train=len(tr), n_pool=len(p), time_s=time.perf_counter() - t0)
             fold_metrics.append(fm)
             if verbose:
-                print(f"[run_cv] {name} fold {k}: BA={fm['balanced_acc']:.4f} (train {len(tr):,}, "
-                      f"pool {len(p):,}, {fm['time_s']:.0f}s)")
+                print(
+                    f"[run_cv] {name} fold {k}: BA={fm['balanced_acc']:.4f} (train {len(tr):,}, "
+                    f"pool {len(p):,}, {fm['time_s']:.0f}s)"
+                )
     except SkipModel as e:
         print(f"[run_cv] {name}: BỎ QUA — {e}")
         return None
@@ -154,16 +185,27 @@ def run_cv(name: str, cfg: dict | None = None, force: bool = False, data=None, s
     ci = bootstrap_ba(dev.model.to_numpy(), oof, dev.prompt_id.to_numpy())
     res = {"name": name, "oof": oof, "fold_metrics": fm_df, "overall": overall, "ci": ci}
 
-    row = {"run_id": name, "model": name, "tier": cfg.get("tier", ""), "config_hash": config_hash(cfg),
-           "cv_ba_mean": fm_df.balanced_acc.mean(), "cv_ba_std": fm_df.balanced_acc.std(ddof=1),
-           "oof_ba": overall["balanced_acc"], "oof_ba_ci_low": ci["ci_low"], "oof_ba_ci_high": ci["ci_high"],
-           "family_acc": overall["family_acc"], "within_family_acc": overall["within_family_acc"],
-           "macro_f1": overall["macro_f1"], "top3_acc": overall["top3_acc"], "log_loss": overall["log_loss"],
-           "ece": overall["ece"], "cv_time_s": cv_time}
+    row = {
+        "run_id": name,
+        "model": name,
+        "tier": cfg.get("tier", ""),
+        "config_hash": config_hash(cfg),
+        "cv_ba_mean": fm_df.balanced_acc.mean(),
+        "cv_ba_std": fm_df.balanced_acc.std(ddof=1),
+        "oof_ba": overall["balanced_acc"],
+        "oof_ba_ci_low": ci["ci_low"],
+        "oof_ba_ci_high": ci["ci_high"],
+        "family_acc": overall["family_acc"],
+        "within_family_acc": overall["within_family_acc"],
+        "macro_f1": overall["macro_f1"],
+        "top3_acc": overall["top3_acc"],
+        "log_loss": overall["log_loss"],
+        "ece": overall["ece"],
+        "cv_time_s": cv_time,
+    }
 
     if run_full:
-        pool_full = exclude_pool_for_prompts(pool_sel, set(), link_sim)  # đã loại chủ đề test khi build
-        tr = make_train(dev, pool_full, cfg)
+        tr = make_train(dev, pool_sel, cfg)  # pool gần chủ đề Test-Official đã bị loại khi build
         t0 = time.perf_counter()
         model = build_model(cfg).fit(tr)
         row["train_time_s"] = time.perf_counter() - t0
@@ -179,6 +221,7 @@ def run_cv(name: str, cfg: dict | None = None, force: bool = False, data=None, s
             save_pred("test", name, p_test, test.uid)
             save_pred("ood", name, p_ood, ood.uid)
             try:
+                (ARTIFACTS / "models").mkdir(parents=True, exist_ok=True)
                 if cfg["class"] in ("deberta", "lora"):
                     model.save(ARTIFACTS / "models" / name)
                 else:
@@ -190,9 +233,15 @@ def run_cv(name: str, cfg: dict | None = None, force: bool = False, data=None, s
     if save:
         save_pred("oof", name, oof, dev.uid)
         upsert_result(row)
-        log_run(name, {**cfg, "n_dev": len(dev)}, {k: v for k, v in row.items() if isinstance(v, (int, float))},
-                fold_metrics)
+        log_run(
+            name,
+            {**cfg, "n_dev": len(dev)},
+            {k: v for k, v in row.items() if isinstance(v, (int, float))},
+            fold_metrics,
+        )
     if verbose:
-        print(f"[run_cv] {name}: CV BA {row['cv_ba_mean']:.4f} ± {row['cv_ba_std']:.4f} | OOF BA "
-              f"{row['oof_ba']:.4f} [{ci['ci_low']:.3f}, {ci['ci_high']:.3f}] | OOD BA {row.get('ood_ba', np.nan):.4f}")
+        print(
+            f"[run_cv] {name}: CV BA {row['cv_ba_mean']:.4f} ± {row['cv_ba_std']:.4f} | OOF BA "
+            f"{row['oof_ba']:.4f} [{ci['ci_low']:.3f}, {ci['ci_high']:.3f}] | OOD BA {row.get('ood_ba', np.nan):.4f}"
+        )
     return res

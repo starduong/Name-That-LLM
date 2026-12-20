@@ -1,4 +1,5 @@
 """Đặc trưng văn phong (EDA phần C, mô hình T1). Chuẩn hoá theo 100 từ hoặc 100 ký tự."""
+
 from __future__ import annotations
 
 import re
@@ -46,7 +47,11 @@ _COUNT_FEATURES = [
     ("contraction", r"\b\w+[’'](?:s|t|re|ve|ll|d|m)\b", "w"),
     ("first_person", r"\b(?:I|we|We|our|Our|us)\b", "w"),
     ("second_person", r"\b(?:you|You|your|Your)\b", "w"),
-    ("not_x_but_y", r"\b(?:not|isn['’]t|wasn['’]t|aren['’]t)\b[^.;:!?]{1,40}?(?:—|,|;)\s*(?:but|it['’]s|they['’]re|it is)\b", "w"),
+    (
+        "not_x_but_y",
+        r"\b(?:not|isn['’]t|wasn['’]t|aren['’]t)\b[^.;:!?]{1,40}?(?:—|,|;)\s*(?:but|it['’]s|they['’]re|it is)\b",
+        "w",
+    ),
     ("heres", r"\b[Hh]ere['’]s\b", "w"),
 ]
 
@@ -128,12 +133,36 @@ def stylometric_features(texts) -> pd.DataFrame:
 FEATURE_GROUPS = {
     "Dấu gạch": ["em_dash", "em_dash_spaced", "en_dash", "hyphen", "double_hyphen", "has_em_dash"],
     "Dấu nháy": ["curly_single", "curly_double", "straight_single", "straight_double", "has_curly", "curly_apos_share"],
-    "Dấu câu": ["colon", "semicolon", "exclam", "question", "ellipsis_char", "three_dots", "paren", "comma",
-                "comma_per_sent"],
+    "Dấu câu": [
+        "colon",
+        "semicolon",
+        "exclam",
+        "question",
+        "ellipsis_char",
+        "three_dots",
+        "paren",
+        "comma",
+        "comma_per_sent",
+    ],
     "Định dạng": ["md_bold", "md_heading", "bullet", "newline", "digit", "non_ascii", "upper"],
     "Câu": ["n_sent", "sent_len_mean", "sent_len_std", "sent_len_max", "question_sent_ratio"],
-    "Từ": ["log_n_words", "word_len_mean", "long_word_ratio", "mattr", "func_word_ratio", "contraction",
-           "first_person", "second_person"],
-    "Mở và kết": ["opens_the", "opens_in", "opens_imagine", "opens_question", "conclusion_marker", "not_x_but_y",
-                  "heres"],
+    "Từ": [
+        "log_n_words",
+        "word_len_mean",
+        "long_word_ratio",
+        "mattr",
+        "func_word_ratio",
+        "contraction",
+        "first_person",
+        "second_person",
+    ],
+    "Mở và kết": [
+        "opens_the",
+        "opens_in",
+        "opens_imagine",
+        "opens_question",
+        "conclusion_marker",
+        "not_x_but_y",
+        "heres",
+    ],
 }

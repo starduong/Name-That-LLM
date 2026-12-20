@@ -4,6 +4,7 @@ Chỉ tải tệp cần cho PyTorch: cấu hình, tokenizer, một bộ trọng 
 cấu hình sentence-transformers (modules.json, 1_Pooling/...). Bỏ tf_model.h5, rust_model.ot, onnx/, openvino/,
 bản generator của DeBERTa... (vd. e5-large-v2: 6,2 GB -> 1,3 GB).
 """
+
 from __future__ import annotations
 
 import time
